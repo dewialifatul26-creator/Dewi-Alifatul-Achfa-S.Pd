@@ -1,0 +1,2737 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Space War - Game Edukasi Tata Surya | Kapten DewiAsix</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Orbitron (Sci-Fi Display) & Plus Jakarta Sans (Teks Edukasi Jelas) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================
+       KONFIGURASI GAYA TEMA SCI-FI NEON & FRAME POTRAIT 9:16
+       ========================================================= */
+    :root {
+      --bg-deep: #040714;
+      --bg-panel: rgba(11, 18, 41, 0.88);
+      --neon-cyan: #22d3ee;
+      --neon-blue: #3b82f6;
+      --neon-purple: #a855f7;
+      --neon-gold: #fbbf24;
+      --neon-red: #f43f5e;
+      --neon-green: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #02040d;
+      color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    .font-orbitron {
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    /* Latar belakang desktop luar angkasa di luar frame HP */
+    .desktop-cosmos {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 25%, rgba(56, 189, 248, 0.14), transparent 40%),
+        radial-gradient(circle at 80% 75%, rgba(168, 85, 247, 0.16), transparent 45%),
+        radial-gradient(circle at 50% 50%, #070d24 0%, #02040c 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    /* Frame Potrait 9:16 responsif */
+    .portrait-shell {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      max-width: 100%;
+      max-height: 100dvh;
+      background: #05091a;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 520px) {
+      .desktop-cosmos {
+        padding: 14px;
+      }
+      .portrait-shell {
+        width: min(420px, calc(96dvh * 9 / 16));
+        height: min(96dvh, calc(420px * 16 / 9));
+        max-width: 420px;
+        border-radius: 28px;
+        border: 2px solid rgba(56, 189, 248, 0.35);
+        box-shadow:
+          0 0 0 6px rgba(15, 23, 42, 0.85),
+          0 0 45px rgba(34, 211, 238, 0.22),
+          0 25px 60px rgba(0, 0, 0, 0.85);
+      }
+    }
+
+    /* Efek Neon & Tombol Game */
+    .neon-title {
+      text-shadow:
+        0 0 10px rgba(34, 211, 238, 0.85),
+        0 0 26px rgba(59, 130, 246, 0.65),
+        0 4px 12px rgba(0, 0, 0, 0.9);
+    }
+
+    .btn-space-primary {
+      background: linear-gradient(135deg, #06b6d4 0%, #2563eb 55%, #7c3aed 100%);
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .btn-space-primary:hover {
+      filter: brightness(1.1);
+      box-shadow: 0 8px 26px rgba(34, 211, 238, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+    }
+    .btn-space-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-space-secondary {
+      background: rgba(15, 23, 42, 0.82);
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-space-secondary:hover {
+      background: rgba(30, 41, 59, 0.92);
+      border-color: rgba(34, 211, 238, 0.85);
+    }
+    .btn-space-secondary:active {
+      transform: scale(0.97);
+    }
+
+    /* Kartu Level Interaktif */
+    .level-card {
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.88), rgba(10, 15, 34, 0.95));
+      border: 1.5px solid rgba(148, 163, 184, 0.22);
+      transition: all 0.2s ease;
+    }
+    .level-card.selected-easy {
+      border-color: #10b981;
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.28), inset 0 0 14px rgba(16, 185, 129, 0.12);
+    }
+    .level-card.selected-medium {
+      border-color: #f59e0b;
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.28), inset 0 0 14px rgba(245, 158, 11, 0.12);
+    }
+    .level-card.selected-hard {
+      border-color: #f43f5e;
+      box-shadow: 0 0 20px rgba(244, 63, 94, 0.3), inset 0 0 14px rgba(244, 63, 94, 0.14);
+    }
+
+    /* Animasi mengambang untuk ilustrasi judul */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-9px) rotate(1.5deg); }
+    }
+    @keyframes floatAlien {
+      0%, 100% { transform: translateY(0px) translateX(0px); }
+      50% { transform: translateY(7px) translateX(6px); }
+    }
+    @keyframes pulseDanger {
+      0%, 100% { opacity: 1; box-shadow: 0 0 14px rgba(244, 63, 94, 0.75); }
+      50% { opacity: 0.6; box-shadow: 0 0 4px rgba(244, 63, 94, 0.25); }
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .animate-float { animation: floatSlow 3.4s ease-in-out infinite; }
+    .animate-alien { animation: floatAlien 2.8s ease-in-out infinite; }
+    .animate-danger { animation: pulseDanger 0.7s ease-in-out infinite; }
+    .animate-pop { animation: popIn 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.1) forwards; }
+
+    /* Custom Scrollbar untuk area konten scrollable */
+    .thin-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .thin-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.4);
+      border-radius: 99px;
+    }
+
+    /* Canvas full fill */
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Tombol kontrol sentuh bawah */
+    .touch-pad-btn {
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.92));
+      border: 1.5px solid rgba(56, 189, 248, 0.4);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      transition: transform 0.08s ease, background 0.08s ease, border-color 0.08s ease;
+    }
+    .touch-pad-btn:active, .touch-pad-btn.active-press {
+      transform: scale(0.95);
+      background: linear-gradient(180deg, rgba(14, 116, 144, 0.9), rgba(29, 78, 216, 0.9));
+      border-color: #67e8f9;
+    }
+
+    /* Gaya Cetak khusus untuk Storyboard 1 Halaman */
+    @media print {
+      body, html {
+        overflow: visible !important;
+        height: auto !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .desktop-cosmos {
+        display: none !important;
+      }
+      #storyboardModal {
+        position: static !important;
+        display: block !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .storyboard-sheet {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        max-height: none !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================
+       KONTAINER UTAMA PORTRAIT 9:16
+       ========================================================= -->
+  <div class="desktop-cosmos">
+    <div id="gameFrame" class="portrait-shell">
+
+      <!-- Canvas Latar Galaksi Berbintang (digunakan untuk menu & gameplay) -->
+      <canvas id="gameCanvas" class="absolute inset-0 z-0"></canvas>
+
+      <!-- =======================================================
+           LABEL PENGEMBANG PERMANEN (POJOK KANAN ATAS SEMUA LAYAR)
+           ======================================================= -->
+      <div id="devBadge"
+           class="absolute top-2.5 right-2.5 z-40 pointer-events-none flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/85 border border-cyan-400/50 shadow-[0_0_12px_rgba(34,211,238,0.3)] backdrop-blur-md">
+        <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+        <span class="font-orbitron text-[10px] sm:text-[11px] font-bold tracking-wider text-cyan-200">
+          Kapten DewiAsix
+        </span>
+      </div>
+
+      <!-- =======================================================
+           HALAMAN 1: HALAMAN JUDUL (TITLE SCREEN)
+           ======================================================= -->
+      <section id="screenTitle" class="relative z-20 flex flex-col justify-between h-full px-5 pt-12 pb-6">
+        <!-- Tombol Audio di Pojok Kiri Atas -->
+        <button id="btnAudioTitle"
+                onclick="toggleSound()"
+                aria-label="Toggle Suara"
+                class="absolute top-2.5 left-2.5 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900/80 border border-slate-600/60 hover:border-cyan-400 text-xs font-semibold text-slate-200 transition">
+          <span id="audioIconTitle">🔊</span>
+          <span id="audioTextTitle" class="text-[11px]">Suara ON</span>
+        </button>
+
+        <!-- Header & Judul -->
+        <div class="text-center mt-2">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 text-[11px] font-bold tracking-widest uppercase mb-2">
+            <span>🪐</span> Game Edukasi IPA SMP
+          </div>
+          <h1 class="font-orbitron text-4xl sm:text-[42px] font-black tracking-wider text-white neon-title leading-none">
+            SPACE WAR
+          </h1>
+          <p class="mt-2 text-xs sm:text-sm font-medium text-cyan-100/90 tracking-wide">
+            Misi Penjelajahan Tata Surya
+          </p>
+        </div>
+
+        <!-- Ilustrasi SVG Pesawat Luar Angkasa, Bintang ?, Planet & UFO Alien -->
+        <div class="relative flex-1 flex items-center justify-center my-2">
+          <!-- Cahaya nebula di belakang ilustrasi -->
+          <div class="absolute w-52 h-52 rounded-full bg-cyan-500/15 blur-3xl"></div>
+          <div class="absolute w-40 h-40 translate-y-16 rounded-full bg-purple-600/20 blur-2xl"></div>
+
+          <svg viewBox="0 0 280 250" class="w-full max-w-[260px] h-auto drop-shadow-[0_12px_24px_rgba(0,0,0,0.65)]">
+            <defs>
+              <linearGradient id="shipBody" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#e0f2fe" />
+                <stop offset="50%" stop-color="#38bdf8" />
+                <stop offset="100%" stop-color="#1d4ed8" />
+              </linearGradient>
+              <linearGradient id="thrusterFlame" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="40%" stop-color="#22d3ee" />
+                <stop offset="100%" stop-color="#3b82f6" stop-opacity="0" />
+              </linearGradient>
+              <linearGradient id="ufoMetal" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#c084fc" />
+                <stop offset="50%" stop-color="#7e22ce" />
+                <stop offset="100%" stop-color="#3b0764" />
+              </linearGradient>
+              <radialGradient id="saturnGrad" cx="35%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#fde68a" />
+                <stop offset="60%" stop-color="#d97706" />
+                <stop offset="100%" stop-color="#78350f" />
+              </radialGradient>
+            </defs>
+
+            <!-- Planet Saturnus Dekorasi -->
+            <g transform="translate(222, 46) rotate(-18)">
+              <ellipse cx="0" cy="0" rx="36" ry="9" fill="none" stroke="#fcd34d" stroke-width="4" opacity="0.55" />
+              <circle cx="0" cy="0" r="18" fill="url(#saturnGrad)" />
+              <path d="M -36 0 A 36 9 0 0 0 36 0" fill="none" stroke="#fde68a" stroke-width="4" opacity="0.85" />
+            </g>
+
+            <!-- Bintang Tanda Tanya (?) -->
+            <g transform="translate(55, 58)" class="animate-pulse">
+              <circle cx="0" cy="0" r="24" fill="#fbbf24" opacity="0.2" />
+              <polygon points="0,-20 6,-7 20,-7 9,3 13,17 0,9 -13,17 -9,3 -20,-7 -6,-7"
+                       fill="#fbbf24" stroke="#fef08a" stroke-width="2" />
+              <text x="0" y="5" text-anchor="middle" fill="#451a03" font-family="Orbitron" font-weight="900" font-size="15">?</text>
+            </g>
+
+            <!-- Asteroid Kecil -->
+            <polygon points="235,148 250,142 260,154 252,168 236,166 229,156" fill="#64748b" stroke="#94a3b8" stroke-width="1.5" />
+            <circle cx="243" cy="153" r="3" fill="#475569" />
+
+            <!-- Pesawat Luar Angkasa Pemain -->
+            <g class="animate-float" transform="translate(140, 96)">
+              <!-- Api Booster -->
+              <path d="M -11 32 L 0 62 L 11 32 Z" fill="url(#thrusterFlame)" />
+              <path d="M -6 32 L 0 48 L 6 32 Z" fill="#ffffff" opacity="0.85" />
+              <!-- Sayap -->
+              <path d="M -12 8 L -42 32 L -36 38 L -10 26 Z" fill="#0284c7" stroke="#7dd3fc" stroke-width="1.2" />
+              <path d="M 12 8 L 42 32 L 36 38 L 10 26 Z" fill="#0284c7" stroke="#7dd3fc" stroke-width="1.2" />
+              <!-- Badan Pesawat -->
+              <path d="M 0 -42 C 14 -18 17 10 13 32 L -13 32 C -17 10 -14 -18 0 -42 Z" fill="url(#shipBody)" stroke="#bae6fd" stroke-width="1.5" />
+              <!-- Kokpit -->
+              <ellipse cx="0" cy="-6" rx="6.5" ry="13" fill="#0f172a" stroke="#22d3ee" stroke-width="2" />
+              <ellipse cx="-2" cy="-10" rx="2" ry="5" fill="#67e8f9" opacity="0.7" />
+              <!-- Sirip Tengah -->
+              <rect x="-2" y="12" width="4" height="20" rx="2" fill="#e0f2fe" />
+            </g>
+
+            <!-- Alien UFO Pengejar -->
+            <g class="animate-alien" transform="translate(132, 202)">
+              <!-- Sinar Pengejar -->
+              <polygon points="-16,-8 16,-8 34,-36 -34,-36" fill="#a855f7" opacity="0.16" />
+              <!-- Kubah Kaca & Alien -->
+              <path d="M -22 0 A 22 20 0 0 1 22 0 Z" fill="#4ade80" fill-opacity="0.35" stroke="#86efac" stroke-width="1.5" />
+              <!-- Kepala Alien Kecil -->
+              <ellipse cx="0" cy="-6" rx="8" ry="9" fill="#22c55e" />
+              <ellipse cx="-3" cy="-7" rx="2.2" ry="3" fill="#020617" transform="rotate(-15 -3 -7)" />
+              <ellipse cx="3" cy="-7" rx="2.2" ry="3" fill="#020617" transform="rotate(15 3 -7)" />
+              <!-- Piringan UFO -->
+              <ellipse cx="0" cy="4" rx="44" ry="13" fill="url(#ufoMetal)" stroke="#d8b4fe" stroke-width="1.5" />
+              <ellipse cx="0" cy="8" rx="26" ry="6" fill="#f43f5e" opacity="0.85" />
+              <!-- Lampu-lampu UFO -->
+              <circle cx="-28" cy="4" r="3" fill="#fde047" />
+              <circle cx="-14" cy="9" r="3" fill="#38bdf8" />
+              <circle cx="0" cy="10" r="3" fill="#fde047" />
+              <circle cx="14" cy="9" r="3" fill="#38bdf8" />
+              <circle cx="28" cy="4" r="3" fill="#fde047" />
+            </g>
+          </svg>
+        </div>
+
+        <!-- Tombol Aksi Utama -->
+        <div class="space-y-3">
+          <button onclick="goToDashboard()"
+                  class="btn-space-primary w-full py-3.5 px-6 rounded-2xl font-orbitron font-extrabold text-base tracking-wider text-white flex items-center justify-center gap-2">
+            <span>🚀</span> MULAI MISI
+          </button>
+
+          <button onclick="openStoryboard()"
+                  class="btn-space-secondary w-full py-3 px-5 rounded-2xl font-bold text-sm text-cyan-200 flex items-center justify-center gap-2">
+            <span>📋</span> LIHAT STORYBOARD (1 HALAMAN)
+          </button>
+
+          <p class="text-center text-[11px] text-slate-400 pt-1">
+            Jawab soal Tata Surya dari Bintang <span class="text-amber-300 font-bold">?</span> agar melesat jauh dari Alien!
+          </p>
+        </div>
+      </section>
+
+      <!-- =======================================================
+           HALAMAN 2: HALAMAN DASHBOARD (PILIH LEVEL & ATURAN)
+           ======================================================= -->
+      <section id="screenDashboard" class="hidden relative z-20 flex flex-col h-full px-4 pt-12 pb-4 overflow-y-auto thin-scroll">
+        <!-- Tombol Kembali -->
+        <button onclick="goToTitle()"
+                class="absolute top-2.5 left-2.5 flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-900/85 border border-slate-600/60 hover:border-cyan-400 text-xs font-semibold text-slate-200 transition">
+          <span>←</span> Kembali
+        </button>
+
+        <!-- Judul Dashboard -->
+        <div class="mb-3">
+          <h2 class="font-orbitron text-xl font-extrabold text-white tracking-wide flex items-center gap-2">
+            <span>🛰️</span> DASHBOARD MISI
+          </h2>
+          <p class="text-xs text-slate-300 mt-0.5">Pilih tingkat kesulitan eksplorasi Tata Surya:</p>
+        </div>
+
+        <!-- 3 Kartu Level Kesulitan -->
+        <div class="space-y-2.5 mb-3">
+          <!-- EASY -->
+          <div id="cardEasy" onclick="selectDifficulty('easy')"
+               class="level-card selected-easy rounded-2xl p-3 cursor-pointer relative">
+            <div class="flex items-center justify-between mb-1">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-orbitron text-[11px] font-bold">EASY</span>
+                <span class="text-sm font-bold text-white">Mudah (Kadet)</span>
+              </div>
+              <div class="text-right">
+                <span class="text-[10px] text-slate-400 block leading-none">REKOR</span>
+                <span id="hsEasy" class="font-orbitron text-xs font-bold text-emerald-300">0</span>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-300 leading-snug">
+              Alien pelan • Asteroid jarang • Soal dasar Tata Surya • Peluang Alien benar: <strong class="text-emerald-300">45%</strong>
+            </p>
+          </div>
+
+          <!-- MEDIUM -->
+          <div id="cardMedium" onclick="selectDifficulty('medium')"
+               class="level-card rounded-2xl p-3 cursor-pointer relative">
+            <div class="flex items-center justify-between mb-1">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/50 text-amber-300 font-orbitron text-[11px] font-bold">MEDIUM</span>
+                <span class="text-sm font-bold text-white">Sedang (Pilot)</span>
+              </div>
+              <div class="text-right">
+                <span class="text-[10px] text-slate-400 block leading-none">REKOR</span>
+                <span id="hsMedium" class="font-orbitron text-xs font-bold text-amber-300">0</span>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-300 leading-snug">
+              Alien sedang • Asteroid moderat • Soal menengah Tata Surya • Peluang Alien benar: <strong class="text-amber-300">65%</strong>
+            </p>
+          </div>
+
+          <!-- HARD -->
+          <div id="cardHard" onclick="selectDifficulty('hard')"
+               class="level-card rounded-2xl p-3 cursor-pointer relative">
+            <div class="flex items-center justify-between mb-1">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-rose-500/20 border border-rose-400/50 text-rose-300 font-orbitron text-[11px] font-bold">HARD</span>
+                <span class="text-sm font-bold text-white">Sulit (Komandan)</span>
+              </div>
+              <div class="text-right">
+                <span class="text-[10px] text-slate-400 block leading-none">REKOR</span>
+                <span id="hsHard" class="font-orbitron text-xs font-bold text-rose-300">0</span>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-300 leading-snug">
+              Alien cepat • Asteroid padat • Soal analitis SMP • Peluang Alien benar: <strong class="text-rose-300">80%</strong>
+            </p>
+          </div>
+        </div>
+
+        <!-- Ringkasan Aturan Main -->
+        <div class="rounded-2xl bg-slate-900/80 border border-cyan-500/30 p-3 mb-3">
+          <div class="text-[11px] font-bold text-cyan-300 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+            <span>⚡</span> Aturan Misi Singkat
+          </div>
+          <ul class="text-[11px] text-slate-200 space-y-1 leading-snug">
+            <li>• <strong>Hindari Asteroid</strong> agar pesawat tidak melambat.</li>
+            <li>• <strong>Ambil Bintang <span class="text-amber-300 font-bold">?</span></strong> lalu jawab soal Tata Surya untuk <strong>Turbo Boost</strong>!</li>
+            <li>• <strong>Awas Alien!</strong> Jika Alien menabrak Bintang <span class="text-amber-300 font-bold">?</span> & berhasil menjawab, ia juga akan <strong>makin cepat mengejar</strong>!</li>
+            <li>• Kontrol: <strong>Geser layar</strong>, tombol <strong>◀ ▶</strong>, atau keyboard <strong>A/D / Panah</strong>.</li>
+          </ul>
+        </div>
+
+        <!-- Tombol Mulai Terbang -->
+        <div class="mt-auto pt-1 space-y-2">
+          <button onclick="startGame()"
+                  class="btn-space-primary w-full py-3.5 px-5 rounded-2xl font-orbitron font-extrabold text-sm sm:text-base tracking-wider text-white flex items-center justify-center gap-2">
+            <span>🔥</span> TERBANG SEKARANG!
+          </button>
+        </div>
+      </section>
+
+      <!-- =======================================================
+           HALAMAN 3: HUD PERMAINAN & KONTROL VIRTUAL
+           ======================================================= -->
+      <section id="screenGameHUD" class="hidden pointer-events-none absolute inset-0 z-20 flex flex-col justify-between p-2.5">
+        <!-- Bagian Atas HUD -->
+        <div class="space-y-2">
+          <!-- Baris 1: Skor, Jarak, Level, Pause (Kiri) | Ruang Kapten DewiAsix (Kanan) -->
+          <div class="flex items-start justify-between pr-[126px]">
+            <div class="pointer-events-auto flex items-center gap-1.5">
+              <button onclick="togglePause()"
+                      aria-label="Jeda Permainan"
+                      class="w-8 h-8 rounded-xl bg-slate-900/85 border border-cyan-400/40 text-cyan-200 flex items-center justify-center font-bold text-xs hover:bg-slate-800 active:scale-95 transition">
+                ⏸
+              </button>
+              <div class="px-2.5 py-1 rounded-xl bg-slate-950/80 border border-slate-700/70 backdrop-blur-sm">
+                <div class="flex items-center gap-2">
+                  <div>
+                    <span class="block text-[9px] text-slate-400 leading-none">SKOR</span>
+                    <span id="hudScore" class="font-orbitron text-xs font-extrabold text-cyan-300">0</span>
+                  </div>
+                  <div class="w-px h-5 bg-slate-700"></div>
+                  <div>
+                    <span class="block text-[9px] text-slate-400 leading-none">JARAK</span>
+                    <span id="hudDist" class="font-orbitron text-xs font-bold text-white">0 km</span>
+                  </div>
+                  <span id="hudLevelBadge" class="px-1.5 py-0.5 rounded text-[9px] font-orbitron font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+                    EASY
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Baris 2: Radar Jarak Alien & Speedometer -->
+          <div id="radarPanel" class="px-3 py-1.5 rounded-xl bg-slate-950/80 border border-slate-700/80 backdrop-blur-sm transition-colors">
+            <div class="flex items-center justify-between text-[10px] mb-1">
+              <span id="hudAlienStatus" class="font-bold text-emerald-300 flex items-center gap-1">
+                <span>🛸</span> Jarak Alien: Aman
+              </span>
+              <span class="font-orbitron font-bold text-cyan-300">
+                ⚡ <span id="hudSpeed">150</span> km/s
+              </span>
+            </div>
+            <!-- Progress Radar Bar -->
+            <div class="relative w-full h-2.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+              <div id="hudRadarBar" class="h-full rounded-full bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-400 transition-all duration-100" style="width: 68%;"></div>
+            </div>
+          </div>
+
+          <!-- Notifikasi Dinamis (Alien menabrak Bintang ? / Boost / Asteroid) -->
+          <div id="gameToast"
+               class="hidden mx-auto max-w-[94%] px-3 py-2 rounded-xl text-center text-xs font-bold shadow-lg backdrop-blur-md border animate-pop">
+          </div>
+        </div>
+
+        <!-- Bagian Bawah: Tombol Kontrol Virtual Kiri & Kanan -->
+        <div class="pointer-events-auto flex items-center justify-between gap-3 pb-1 px-1">
+          <button id="btnMoveLeft"
+                  aria-label="Geser Kiri"
+                  class="touch-pad-btn flex-1 py-3.5 rounded-2xl flex items-center justify-center gap-1.5 text-cyan-200 font-orbitron font-bold text-sm">
+            <span class="text-lg">◀</span> KIRI
+          </button>
+          <button id="btnMoveRight"
+                  aria-label="Geser Kanan"
+                  class="touch-pad-btn flex-1 py-3.5 rounded-2xl flex items-center justify-center gap-1.5 text-cyan-200 font-orbitron font-bold text-sm">
+            KANAN <span class="text-lg">▶</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- =======================================================
+           OVERLAY PAUSE
+           ======================================================= -->
+      <div id="pauseOverlay" class="hidden absolute inset-0 z-30 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-5">
+        <div class="w-full max-w-[300px] rounded-3xl bg-slate-900 border border-cyan-400/40 p-5 text-center shadow-2xl animate-pop">
+          <div class="text-3xl mb-1">⏸️</div>
+          <h3 class="font-orbitron text-xl font-extrabold text-white mb-1">MISI DIJEDA</h3>
+          <p class="text-xs text-slate-400 mb-4">Siap melanjutkan penjelajahan Tata Surya?</p>
+          <div class="space-y-2.5">
+            <button onclick="togglePause()" class="btn-space-primary w-full py-3 rounded-xl font-orbitron font-bold text-sm text-white">
+              ▶ LANJUTKAN
+            </button>
+            <button onclick="toggleSound()" id="btnAudioPause" class="btn-space-secondary w-full py-2.5 rounded-xl font-bold text-xs text-cyan-200">
+              🔊 Suara: ON
+            </button>
+            <button onclick="abortToDashboard()" class="w-full py-2.5 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-300 font-bold text-xs hover:bg-rose-900/60 transition">
+              🏠 Keluar ke Dashboard
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- =======================================================
+           POP-UP KUIS TATA SURYA (SAAT MENGAMBIL BINTANG ?)
+           ======================================================= -->
+      <div id="quizOverlay" class="hidden absolute inset-0 z-30 bg-slate-950/88 backdrop-blur-md flex items-center justify-center p-3.5">
+        <div class="w-full rounded-3xl bg-slate-900/95 border-2 border-amber-400/60 p-4 shadow-[0_0_35px_rgba(251,191,36,0.25)] animate-pop max-h-[90%] overflow-y-auto thin-scroll">
+          <!-- Header Kuis & Timer -->
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-1.5">
+              <span class="w-6 h-6 rounded-full bg-amber-400 text-amber-950 font-orbitron font-black text-xs flex items-center justify-center">?</span>
+              <span class="font-orbitron text-xs font-bold text-amber-300 tracking-wide">KUIS TURBO BOOST</span>
+            </div>
+            <div class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-800 border border-slate-600">
+              <span class="text-xs">⏱️</span>
+              <span id="quizTimerText" class="font-orbitron text-xs font-extrabold text-amber-300">15s</span>
+            </div>
+          </div>
+
+          <!-- Timer Bar -->
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mb-3">
+            <div id="quizTimerBar" class="h-full bg-gradient-to-r from-amber-400 to-cyan-400 transition-all duration-100" style="width: 100%;"></div>
+          </div>
+
+          <!-- Teks Soal -->
+          <div class="p-3 rounded-2xl bg-slate-950/90 border border-slate-700/80 mb-3">
+            <p id="quizQuestionText" class="text-[13px] sm:text-sm font-semibold text-white leading-snug"></p>
+          </div>
+
+          <!-- Pilihan A, B, C, D -->
+          <div id="quizOptionsContainer" class="space-y-2 mb-3"></div>
+
+          <!-- Area Feedback & Penjelasan -->
+          <div id="quizFeedbackBox" class="hidden rounded-2xl p-3 text-xs leading-snug mb-3 border">
+            <div id="quizFeedbackTitle" class="font-orbitron font-bold text-xs mb-1"></div>
+            <p id="quizFeedbackExplain" class="text-slate-100"></p>
+          </div>
+
+          <!-- Tombol Lanjut setelah menjawab -->
+          <button id="btnQuizContinue" onclick="resumeAfterQuiz()"
+                  class="hidden btn-space-primary w-full py-3 rounded-xl font-orbitron font-extrabold text-xs tracking-wider text-white">
+            🚀 LANJUTKAN MISI
+          </button>
+        </div>
+      </div>
+
+      <!-- =======================================================
+           HALAMAN 4: HALAMAN HASIL PERMAINAN (RESULT SCREEN)
+           ======================================================= -->
+      <section id="screenResult" class="hidden relative z-20 flex flex-col h-full px-4 pt-12 pb-4 overflow-y-auto thin-scroll">
+        <!-- Header Status -->
+        <div class="text-center mb-3">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/50 text-rose-300 text-[10px] font-orbitron font-bold tracking-widest uppercase mb-1.5">
+            <span>🛸</span> TERTANGKAP ALIEN! MISI BERAKHIR
+          </div>
+          <div id="resultMedalIcon" class="text-4xl my-1">🏅</div>
+          <h2 id="resultRankTitle" class="font-orbitron text-lg font-extrabold text-amber-300 tracking-wide">
+            PILOT ANDAL
+          </h2>
+          <div id="newRecordBadge" class="hidden inline-block mt-1 px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-400 text-amber-300 text-[10px] font-bold">
+            ✨ REKOR BARU TERCIPTA! ✨
+          </div>
+        </div>
+
+        <!-- Statistik Lengkap -->
+        <div class="grid grid-cols-2 gap-2 mb-3">
+          <div class="rounded-2xl bg-slate-900/90 border border-cyan-500/35 p-2.5 text-center">
+            <span class="block text-[10px] text-slate-400 font-semibold">SKOR AKHIR</span>
+            <span id="resScore" class="font-orbitron text-xl font-black text-cyan-300">0</span>
+          </div>
+          <div class="rounded-2xl bg-slate-900/90 border border-amber-500/35 p-2.5 text-center">
+            <span class="block text-[10px] text-slate-400 font-semibold">REKOR TERBAIK</span>
+            <span id="resHighScore" class="font-orbitron text-xl font-black text-amber-300">0</span>
+          </div>
+          <div class="rounded-2xl bg-slate-900/85 border border-slate-700 p-2 text-center">
+            <span class="block text-[10px] text-slate-400">JARAK TEMPUH</span>
+            <span id="resDistance" class="font-orbitron text-sm font-bold text-white">0 km</span>
+          </div>
+          <div class="rounded-2xl bg-slate-900/85 border border-slate-700 p-2 text-center">
+            <span class="block text-[10px] text-slate-400">KECEPATAN MAKS</span>
+            <span id="resMaxSpeed" class="font-orbitron text-sm font-bold text-cyan-200">0 km/s</span>
+          </div>
+        </div>
+
+        <!-- Performa Kuis -->
+        <div class="rounded-2xl bg-slate-900/85 border border-purple-500/35 p-2.5 mb-3 flex items-center justify-between">
+          <div>
+            <span class="block text-[10px] text-purple-300 font-bold uppercase tracking-wider">Performa Kuis Tata Surya</span>
+            <span id="resQuizCount" class="text-xs font-semibold text-white">0 / 0 Soal Benar</span>
+          </div>
+          <div class="px-3 py-1 rounded-xl bg-purple-500/20 border border-purple-400/40 font-orbitron text-sm font-extrabold text-purple-200" id="resQuizAcc">
+            0%
+          </div>
+        </div>
+
+        <!-- Ringkasan Edukasi (Soal Salah / Fakta Tata Surya) -->
+        <div class="rounded-2xl bg-slate-900/85 border border-cyan-500/30 p-3 mb-3 flex-1">
+          <div id="eduSummaryHeading" class="text-[11px] font-bold text-cyan-300 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+            <span>📚</span> Ringkasan Belajar Tata Surya
+          </div>
+          <div id="eduSummaryList" class="space-y-2 text-[11px] text-slate-200 leading-snug"></div>
+        </div>
+
+        <!-- Tombol Aksi Hasil -->
+        <div class="grid grid-cols-2 gap-2.5 mt-auto pt-1">
+          <button onclick="replaySameLevel()"
+                  class="btn-space-primary py-3 rounded-2xl font-orbitron font-extrabold text-xs tracking-wider text-white flex items-center justify-center gap-1.5">
+            <span>🔄</span> MAIN LAGI
+          </button>
+          <button onclick="goToDashboard()"
+                  class="btn-space-secondary py-3 rounded-2xl font-orbitron font-bold text-xs tracking-wider text-cyan-200 flex items-center justify-center gap-1.5">
+            <span>🛰️</span> DASHBOARD
+          </button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL STORYBOARD 1 HALAMAN LENGKAP (SIAP BACA & CETAK)
+       ========================================================= -->
+  <div id="storyboardModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-2 sm:p-5 overflow-y-auto">
+    <div class="storyboard-sheet w-full max-w-5xl max-h-[94dvh] overflow-y-auto thin-scroll rounded-3xl bg-slate-900 border border-cyan-400/40 shadow-2xl p-4 sm:p-6 text-slate-100">
+
+      <!-- Header Storyboard -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700 pb-4 mb-5">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 text-[11px] font-bold uppercase tracking-wider mb-1">
+            Storyboard 1 Halaman • Orientasi Potrait (9:16)
+          </span>
+          <h2 class="font-orbitron text-xl sm:text-2xl font-black text-white">
+            GAME EDUKASI "SPACE WAR" — MATERI TATA SURYA (IPA SMP)
+          </h2>
+          <p class="text-xs text-slate-300 mt-0.5">
+            Pengembang: <strong class="text-cyan-300">Kapten DewiAsix</strong> (ditampilkan permanen di pojok kanan atas setiap layar)
+          </p>
+        </div>
+        <div class="no-print flex items-center gap-2">
+          <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition">
+            🖨️ Cetak / PDF
+          </button>
+          <button onclick="closeStoryboard()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold transition">
+            ✕ Tutup
+          </button>
+        </div>
+      </div>
+
+      <!-- Grid 4 Layar Storyboard -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+
+        <!-- PANEL 1: HALAMAN JUDUL -->
+        <div class="rounded-2xl bg-slate-950/80 border border-slate-700 p-3 flex flex-col">
+          <div class="text-xs font-orbitron font-bold text-cyan-300 mb-2">1. HALAMAN JUDUL</div>
+          <!-- Wireframe Mini Potrait -->
+          <div class="relative aspect-[9/14] rounded-xl bg-gradient-to-b from-slate-900 to-indigo-950 border border-cyan-500/40 p-2.5 flex flex-col justify-between mb-2.5 text-[10px]">
+            <div class="flex justify-between items-center">
+              <span class="px-1.5 py-0.5 rounded bg-slate-800 text-[8px]">🔊 ON</span>
+              <span class="px-1.5 py-0.5 rounded-full bg-cyan-950 border border-cyan-400/60 text-cyan-200 font-bold text-[7px]">Kapten DewiAsix</span>
+            </div>
+            <div class="text-center">
+              <div class="font-orbitron font-black text-sm text-cyan-300">SPACE WAR</div>
+              <div class="text-[8px] text-slate-300">Misi Tata Surya SMP</div>
+            </div>
+            <div class="flex flex-col items-center gap-1 my-1">
+              <span class="text-lg">🚀 ⭐?</span>
+              <span class="text-base opacity-80">🛸</span>
+            </div>
+            <div class="space-y-1">
+              <div class="py-1 rounded-lg bg-cyan-600 text-center font-bold text-white text-[9px]">MULAI MISI</div>
+              <div class="py-1 rounded-lg border border-cyan-400/50 text-center text-cyan-200 text-[8px]">LIHAT STORYBOARD</div>
+            </div>
+          </div>
+          <ul class="text-[11px] text-slate-300 space-y-1 leading-snug">
+            <li>• Latar galaksi animasi, ilustrasi pesawat, bintang <strong>?</strong> & UFO alien.</li>
+            <li>• Label <strong>Kapten DewiAsix</strong> di pojok kanan atas.</li>
+            <li>• Tombol <strong>Mulai Misi</strong> ke Dashboard & tombol audio.</li>
+          </ul>
+        </div>
+
+        <!-- PANEL 2: HALAMAN DASHBOARD -->
+        <div class="rounded-2xl bg-slate-950/80 border border-slate-700 p-3 flex flex-col">
+          <div class="text-xs font-orbitron font-bold text-emerald-300 mb-2">2. HALAMAN DASHBOARD</div>
+          <!-- Wireframe Mini Potrait -->
+          <div class="relative aspect-[9/14] rounded-xl bg-gradient-to-b from-slate-900 to-indigo-950 border border-emerald-500/40 p-2.5 flex flex-col justify-between mb-2.5 text-[10px]">
+            <div class="flex justify-between items-center">
+              <span class="px-1.5 py-0.5 rounded bg-slate-800 text-[8px]">←</span>
+              <span class="px-1.5 py-0.5 rounded-full bg-cyan-950 border border-cyan-400/60 text-cyan-200 font-bold text-[7px]">Kapten DewiAsix</span>
+            </div>
+            <div class="font-orbitron font-bold text-[10px] text-white">PILIH LEVEL</div>
+            <div class="space-y-1">
+              <div class="p-1.5 rounded-lg border border-emerald-400 bg-emerald-950/50 text-[8px]"><strong>EASY</strong> — Alien Pelan (45%)</div>
+              <div class="p-1.5 rounded-lg border border-amber-400/60 bg-slate-900 text-[8px]"><strong>MEDIUM</strong> — Moderat (65%)</div>
+              <div class="p-1.5 rounded-lg border border-rose-400/60 bg-slate-900 text-[8px]"><strong>HARD</strong> — Cepat (80%)</div>
+            </div>
+            <div class="p-1 rounded bg-slate-800/80 text-[7px] text-slate-300">Aturan: Hindari asteroid, ambil ? untuk boost!</div>
+            <div class="py-1 rounded-lg bg-blue-600 text-center font-bold text-white text-[9px]">TERBANG SEKARANG!</div>
+          </div>
+          <ul class="text-[11px] text-slate-300 space-y-1 leading-snug">
+            <li>• Memilih level <strong>Easy, Medium, Hard</strong> beserta rekor tertinggi.</li>
+            <li>• Menampilkan aturan main & peluang kecerdasan alien.</li>
+            <li>• Navigasi masuk ke arena permainan potrait.</li>
+          </ul>
+        </div>
+
+        <!-- PANEL 3: HALAMAN PERMAINAN -->
+        <div class="rounded-2xl bg-slate-950/80 border border-slate-700 p-3 flex flex-col">
+          <div class="text-xs font-orbitron font-bold text-amber-300 mb-2">3. HALAMAN PERMAINAN</div>
+          <!-- Wireframe Mini Potrait -->
+          <div class="relative aspect-[9/14] rounded-xl bg-gradient-to-b from-slate-950 to-slate-900 border border-amber-500/40 p-2 flex flex-col justify-between mb-2.5 text-[10px]">
+            <div>
+              <div class="flex justify-between items-center mb-1">
+                <span class="px-1 py-0.5 rounded bg-slate-800 text-[7px]">⏸ Skor: 450</span>
+                <span class="px-1.5 py-0.5 rounded-full bg-cyan-950 border border-cyan-400/60 text-cyan-200 font-bold text-[7px]">Kapten DewiAsix</span>
+              </div>
+              <div class="w-full h-1.5 rounded bg-slate-800 overflow-hidden">
+                <div class="w-2/3 h-full bg-emerald-400"></div>
+              </div>
+            </div>
+            <div class="flex-1 flex flex-col items-center justify-around py-1 text-center">
+              <div class="text-[11px]">☄️ &nbsp;&nbsp;&nbsp; ⭐<strong class="text-amber-300">?</strong> &nbsp;&nbsp;&nbsp; ☄️</div>
+              <div class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400 text-[7px] text-amber-200">Kuis Tata Surya -> Turbo!</div>
+              <div class="text-base">🚀</div>
+              <div class="text-sm">🛸 <span class="text-[7px] text-rose-300">(Kejar / Ambil ?)</span></div>
+            </div>
+            <div class="grid grid-cols-2 gap-1">
+              <div class="py-1 rounded bg-slate-800 border border-cyan-500/40 text-center text-[8px]">◀ KIRI</div>
+              <div class="py-1 rounded bg-slate-800 border border-cyan-500/40 text-center text-[8px]">KANAN ▶</div>
+            </div>
+          </div>
+          <ul class="text-[11px] text-slate-300 space-y-1 leading-snug">
+            <li>• Pesawat menghindari asteroid & mengejar <strong>Bintang ?</strong>.</li>
+            <li>• Benar jawab soal IPA -> <strong>Turbo Boost</strong> menjauh dari Alien.</li>
+            <li>• Alien juga bisa menabrak <strong>?</strong> & melesat bila benar!</li>
+          </ul>
+        </div>
+
+        <!-- PANEL 4: HALAMAN HASIL -->
+        <div class="rounded-2xl bg-slate-950/80 border border-slate-700 p-3 flex flex-col">
+          <div class="text-xs font-orbitron font-bold text-rose-300 mb-2">4. HALAMAN HASIL</div>
+          <!-- Wireframe Mini Potrait -->
+          <div class="relative aspect-[9/14] rounded-xl bg-gradient-to-b from-slate-900 to-rose-950/40 border border-rose-500/40 p-2.5 flex flex-col justify-between mb-2.5 text-[10px]">
+            <div class="flex justify-end">
+              <span class="px-1.5 py-0.5 rounded-full bg-cyan-950 border border-cyan-400/60 text-cyan-200 font-bold text-[7px]">Kapten DewiAsix</span>
+            </div>
+            <div class="text-center">
+              <div class="text-[8px] text-rose-300 font-bold">TERTANGKAP ALIEN!</div>
+              <div class="text-lg">🏆</div>
+              <div class="font-orbitron font-bold text-[9px] text-amber-300">KOMANDAN GALAKSI</div>
+            </div>
+            <div class="grid grid-cols-2 gap-1 text-center text-[7px]">
+              <div class="p-1 rounded bg-slate-800">Skor: 1850</div>
+              <div class="p-1 rounded bg-slate-800">Rekor: 2100</div>
+              <div class="p-1 rounded bg-slate-800">Jarak: 42 km</div>
+              <div class="p-1 rounded bg-slate-800">Akurasi: 83%</div>
+            </div>
+            <div class="p-1 rounded bg-slate-900 border border-cyan-500/30 text-[7px] text-cyan-200">Ringkasan Evaluasi Soal Tata Surya</div>
+            <div class="grid grid-cols-2 gap-1">
+              <div class="py-1 rounded bg-cyan-600 text-center font-bold text-white text-[8px]">MAIN LAGI</div>
+              <div class="py-1 rounded border border-cyan-400 text-center text-cyan-200 text-[8px]">DASHBOARD</div>
+            </div>
+          </div>
+          <ul class="text-[11px] text-slate-300 space-y-1 leading-snug">
+            <li>• Muncul saat Alien berhasil menangkap pesawat pemain.</li>
+            <li>• Menampilkan peringkat, skor, jarak, kecepatan maks & akurasi kuis.</li>
+            <li>• Evaluasi materi soal salah/fakta Tata Surya untuk refleksi belajar.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Tabel Spesifikasi Mekanik & Materi -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+        <div class="rounded-2xl bg-slate-950/75 border border-slate-700 p-3.5">
+          <h3 class="font-orbitron font-bold text-cyan-300 text-xs mb-2">⚙️ ALUR MEKANIK & LEVEL KESULITAN</h3>
+          <table class="w-full text-[11px] text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-700 text-slate-400">
+                <th class="py-1">Level</th>
+                <th class="py-1">Laju Alien</th>
+                <th class="py-1">Asteroid</th>
+                <th class="py-1">Alien Benar (?)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800 text-slate-200">
+              <tr><td class="py-1 font-bold text-emerald-300">Easy</td><td>Pelan</td><td>Jarang</td><td>45%</td></tr>
+              <tr><td class="py-1 font-bold text-amber-300">Medium</td><td>Sedang</td><td>Moderat</td><td>65%</td></tr>
+              <tr><td class="py-1 font-bold text-rose-300">Hard</td><td>Cepat</td><td>Padat</td><td>80%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="rounded-2xl bg-slate-950/75 border border-slate-700 p-3.5">
+          <h3 class="font-orbitron font-bold text-amber-300 text-xs mb-2">🪐 CAKUPAN MATERI IPA SMP (36 SOAL)</h3>
+          <p class="text-[11px] text-slate-300 leading-relaxed">
+            Susunan & karakteristik planet (Merkurius–Neptunus), planet dalam & luar, sabuk asteroid, rotasi & revolusi Bumi, pergantian musim, gerhana Matahari & Bulan, fase Bulan, pasang surut, lapisan Matahari, komet–meteoroid–meteor–meteorit, serta satelit alami utama (Bulan, Phobos-Deimos, Ganymede, Titan).
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- =========================================================
+       LOGIKA GAME, AUDIO ENGINE, BANK SOAL & CANVAS 2D
+       ========================================================= -->
+  <script>
+    'use strict';
+
+    /* =========================================================
+       1. KONFIGURASI LEVEL & BANK 36 SOAL TATA SURYA IPA SMP
+       ========================================================= */
+    const LEVEL_CONFIG = {
+      easy: {
+        id: 'easy',
+        label: 'EASY',
+        badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
+        playerBaseSpeed: 155,
+        alienBaseSpeed: 162,
+        alienCorrectChance: 0.45,
+        asteroidInterval: 1.35,
+        asteroidSpeedMin: 145,
+        asteroidSpeedMax: 215,
+        starInterval: 5.0,
+        rampPerSec: 0.14,
+        quizBonusScore: 150
+      },
+      medium: {
+        id: 'medium',
+        label: 'MEDIUM',
+        badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-400/40',
+        playerBaseSpeed: 180,
+        alienBaseSpeed: 191,
+        alienCorrectChance: 0.65,
+        asteroidInterval: 0.95,
+        asteroidSpeedMin: 185,
+        asteroidSpeedMax: 265,
+        starInterval: 5.3,
+        rampPerSec: 0.22,
+        quizBonusScore: 220
+      },
+      hard: {
+        id: 'hard',
+        label: 'HARD',
+        badgeClass: 'bg-rose-500/20 text-rose-300 border-rose-400/40',
+        playerBaseSpeed: 205,
+        alienBaseSpeed: 221,
+        alienCorrectChance: 0.80,
+        asteroidInterval: 0.68,
+        asteroidSpeedMin: 225,
+        asteroidSpeedMax: 325,
+        starInterval: 5.6,
+        rampPerSec: 0.30,
+        quizBonusScore: 300
+      }
+    };
+
+    /**
+     * Bank Soal Tata Surya IPA SMP (36 Soal: 12 Easy, 12 Medium, 12 Hard)
+     * Setiap soal memiliki: q (pertanyaan), options (4 pilihan), answer (indeks 0-3), explain (penjelasan 1 kalimat)
+     */
+    const QUESTION_BANK = {
+      easy: [
+        {
+          q: 'Planet apakah yang letaknya paling dekat dengan Matahari?',
+          options: ['Venus', 'Merkurius', 'Mars', 'Bumi'],
+          answer: 1,
+          explain: 'Merkurius adalah planet pertama dan terdekat dengan Matahari dalam susunan Tata Surya.'
+        },
+        {
+          q: 'Planet terbesar dalam sistem Tata Surya kita adalah...',
+          options: ['Saturnus', 'Uranus', 'Jupiter', 'Neptunus'],
+          answer: 2,
+          explain: 'Jupiter merupakan planet raksasa gas dengan diameter dan massa paling besar di Tata Surya.'
+        },
+        {
+          q: 'Planet yang dijuluki sebagai "Planet Merah" karena permukaan kaya oksida besi adalah...',
+          options: ['Mars', 'Venus', 'Merkurius', 'Jupiter'],
+          answer: 0,
+          explain: 'Kandungan besi oksida (karat) di permukaan Mars membuatnya tampak berwarna kemerahan.'
+        },
+        {
+          q: 'Planet yang terkenal memiliki sistem cincin es dan batuan paling indah serta mencolok adalah...',
+          options: ['Neptunus', 'Saturnus', 'Mars', 'Venus'],
+          answer: 1,
+          explain: 'Saturnus memiliki cincin spektakuler yang tersusun atas miliaran partikel es dan batuan.'
+        },
+        {
+          q: 'Planet manakah yang memiliki suhu permukaan paling panas di Tata Surya?',
+          options: ['Merkurius', 'Mars', 'Venus', 'Jupiter'],
+          answer: 2,
+          explain: 'Venus terpanas (±465°C) karena atmosfer karbon dioksidanya memerangkap panas dengan sangat kuat.'
+        },
+        {
+          q: 'Benda langit yang menjadi pusat peredaran seluruh planet di Tata Surya adalah...',
+          options: ['Bumi', 'Bulan', 'Jupiter', 'Matahari'],
+          answer: 3,
+          explain: 'Matahari adalah bintang pusat Tata Surya yang massanya mengikat seluruh planet lewat gravitasi.'
+        },
+        {
+          q: 'Satelit alami satu-satunya yang mengorbit planet Bumi adalah...',
+          options: ['Titan', 'Phobos', 'Bulan', 'Europa'],
+          answer: 2,
+          explain: 'Bulan adalah satu-satunya satelit alami Bumi yang memantulkan cahaya Matahari ke malam kita.'
+        },
+        {
+          q: 'Kelompok planet dalam (planet terestrial) yang berbatu terdiri dari...',
+          options: [
+            'Merkurius, Venus, Bumi, Mars',
+            'Jupiter, Saturnus, Uranus, Neptunus',
+            'Bumi, Mars, Jupiter, Saturnus',
+            'Merkurius, Bumi, Saturnus, Neptunus'
+          ],
+          answer: 0,
+          explain: 'Empat planet terdekat Matahari (Merkurius, Venus, Bumi, Mars) berukuran kecil dan berpermukaan padat berbatu.'
+        },
+        {
+          q: 'Terjadinya pergantian siang dan malam di Bumi disebabkan oleh...',
+          options: ['Revolusi Bumi', 'Rotasi Bumi', 'Revolusi Bulan', 'Gerhana Matahari'],
+          answer: 1,
+          explain: 'Rotasi Bumi pada porosnya membuat bagian Bumi menghadap dan membelakangi Matahari secara bergantian.'
+        },
+        {
+          q: 'Planet yang letaknya paling jauh dari Matahari dalam Tata Surya adalah...',
+          options: ['Uranus', 'Saturnus', 'Neptunus', 'Jupiter'],
+          answer: 2,
+          explain: 'Neptunus adalah planet kedelapan sekaligus planet terjauh dari Matahari.'
+        },
+        {
+          q: 'Benda langit yang tersusun dari es dan debu serta membentuk ekor bercahaya saat mendekati Matahari disebut...',
+          options: ['Asteroid', 'Komet', 'Satelit', 'Planet kerdil'],
+          answer: 1,
+          explain: 'Komet sering disebut bintang berekor karena esnya menyublim menjadi gas bercahaya saat dekat Matahari.'
+        },
+        {
+          q: 'Sabuk asteroid utama di Tata Surya terletak di antara orbit planet...',
+          options: ['Bumi dan Mars', 'Venus dan Bumi', 'Mars dan Jupiter', 'Jupiter dan Saturnus'],
+          answer: 2,
+          explain: 'Sabuk asteroid memisahkan kelompok planet dalam dan planet luar di antara orbit Mars dan Jupiter.'
+        }
+      ],
+      medium: [
+        {
+          q: 'Mengapa Venus jauh lebih panas daripada Merkurius meskipun jaraknya lebih jauh dari Matahari?',
+          options: [
+            'Venus memiliki banyak gunung es',
+            'Atmosfer Venus sangat tebal kaya CO₂ sehingga memicu efek rumah kaca ekstrem',
+            'Rotasi Venus paling cepat di Tata Surya',
+            'Venus memiliki dua Matahari'
+          ],
+          answer: 1,
+          explain: 'Atmosfer tebal CO₂ Venus memerangkap radiasi panas Matahari sehingga suhunya ekstrem sepanjang waktu.'
+        },
+        {
+          q: 'Gerhana Matahari terjadi ketika posisi benda langit berada dalam satu garis lurus dengan urutan...',
+          options: [
+            'Matahari – Bumi – Bulan',
+            'Bumi – Matahari – Bulan',
+            'Matahari – Bulan – Bumi',
+            'Bulan – Matahari – Bumi'
+          ],
+          answer: 2,
+          explain: 'Saat Gerhana Matahari, Bulan berada di antara Matahari dan Bumi sehingga menghalangi cahaya Matahari.'
+        },
+        {
+          q: 'Gerhana Bulan total hanya dapat terjadi ketika Bulan berada pada fase...',
+          options: ['Bulan Baru', 'Bulan Sabit', 'Kuartir Pertama', 'Bulan Purnama'],
+          answer: 3,
+          explain: 'Gerhana Bulan terjadi saat fase Purnama ketika Bumi menghalangi cahaya Matahari menuju Bulan.'
+        },
+        {
+          q: 'Perbedaan utama antara meteor dan meteorit adalah...',
+          options: [
+            'Meteor jatuh sampai ke tanah, meteorit habis di udara',
+            'Meteor habis terbakar di atmosfer, sedangkan meteorit berhasil mencapai permukaan Bumi',
+            'Meteor berasal dari Bulan, meteorit dari Matahari',
+            'Meteor ukurannya lebih besar dari planet'
+          ],
+          answer: 1,
+          explain: 'Meteoroid yang terbakar di atmosfer disebut meteor, dan sisa batuannya yang mendarat di Bumi disebut meteorit.'
+        },
+        {
+          q: 'Pergantian musim di belahan Bumi utara dan selatan merupakan akibat dari...',
+          options: [
+            'Rotasi Bumi yang sangat cepat',
+            'Revolusi Bumi disertai kemiringan sumbu rotasi 23,5°',
+            'Perubahan ukuran Matahari tiap bulan',
+            'Gaya tarik planet Mars'
+          ],
+          answer: 1,
+          explain: 'Kemiringan sumbu 23,5° saat Bumi berevolusi mengubah sudut datang sinar Matahari di tiap belahan Bumi.'
+        },
+        {
+          q: 'Lapisan permukaan Matahari yang memancarkan cahaya paling terang dan biasa kita lihat dari Bumi disebut...',
+          options: ['Korona', 'Inti Matahari', 'Fotosfer', 'Kromosfer'],
+          answer: 2,
+          explain: 'Fotosfer adalah "bola cahaya" permukaan Matahari bersuhu sekitar 5.500°C yang terlihat oleh mata.'
+        },
+        {
+          q: 'Lapisan terluar atmosfer Matahari yang tampak seperti mahkota cahaya putih saat Gerhana Matahari Total adalah...',
+          options: ['Korona', 'Fotosfer', 'Zona Radiasi', 'Inti'],
+          answer: 0,
+          explain: 'Korona adalah lapisan atmosfer terluar Matahari yang baru terlihat jelas saat piringan Matahari tertutup Bulan.'
+        },
+        {
+          q: 'Dua satelit alami berukuran kecil yang mengorbit planet Mars adalah...',
+          options: ['Titan dan Rhea', 'Io dan Europa', 'Phobos dan Deimos', 'Triton dan Oberon'],
+          answer: 2,
+          explain: 'Mars memiliki dua satelit alami berbentuk tidak beraturan bernama Phobos dan Deimos.'
+        },
+        {
+          q: 'Satelit alami terbesar di seluruh Tata Surya yang mengorbit planet Jupiter adalah...',
+          options: ['Bulan', 'Ganymede', 'Phobos', 'Miranda'],
+          answer: 1,
+          explain: 'Ganymede adalah bulan milik Jupiter yang ukurannya bahkan lebih besar dari planet Merkurius.'
+        },
+        {
+          q: 'Planet apakah yang memiliki kemiringan sumbu rotasi ekstrem (~98°) sehingga tampak berputar sambil menggelinding?',
+          options: ['Uranus', 'Neptunus', 'Saturnus', 'Mars'],
+          answer: 0,
+          explain: 'Sumbu rotasi Uranus hampir sejajar bidang orbitnya sehingga kutubnya bergantian menghadap Matahari.'
+        },
+        {
+          q: 'Satu kali rotasi Bumi menyebabkan perbedaan waktu 1 jam untuk setiap selisih garis bujur sebesar...',
+          options: ['5°', '10°', '15°', '30°'],
+          answer: 2,
+          explain: 'Bumi berputar 360° dalam 24 jam, sehingga setiap 1 jam Bumi menempuh sudut 360° / 24 = 15° bujur.'
+        },
+        {
+          q: 'Fase Bulan ketika separuh piringan Bulan terlihat terang saat menuju purnama disebut fase...',
+          options: ['Bulan Baru', 'Kuartir Pertama', 'Bulan Purnama', 'Sabit Tua'],
+          answer: 1,
+          explain: 'Fase Kuartir Pertama terjadi sekitar hari ke-7 setelah Bulan Baru saat separuh sisi Bulan tersinari.'
+        }
+      ],
+      hard: [
+        {
+          q: 'Mengapa ekor komet selalu mengarah menjauhi Matahari, baik saat mendekati maupun menjauhi Matahari?',
+          options: [
+            'Karena pengaruh gravitasi planet Jupiter',
+            'Akibat dorongan angin matahari dan tekanan radiasi cahaya Matahari',
+            'Karena gesekan komet dengan udara luar angkasa',
+            'Karena komet berputar mundur'
+          ],
+          answer: 1,
+          explain: 'Angin matahari (partikel bermuatan) dan tekanan radiasi mendorong gas serta debu komet menjauhi Matahari.'
+        },
+        {
+          q: 'Mengapa sisi permukaan Bulan yang menghadap ke Bumi selalu bagian yang sama?',
+          options: [
+            'Bulan tidak melakukan rotasi sama sekali',
+            'Kala rotasi Bulan sama dengan kala revolusinya mengelilingi Bumi',
+            'Bumi dan Bulan tidak bergerak',
+            'Cahaya Matahari hanya menyinari satu sisi Bulan'
+          ],
+          answer: 1,
+          explain: 'Rotasi sinkron (terkunci pasang surut) membuat kala rotasi dan revolusi Bulan sama-sama sekitar 27,3 hari.'
+        },
+        {
+          q: 'Planet manakah yang berotasi searah jarum jam (retrograde / dari timur ke barat) sehingga Matahari terbit dari barat?',
+          options: ['Mars', 'Jupiter', 'Venus', 'Merkurius'],
+          answer: 2,
+          explain: 'Venus memiliki arah rotasi retrograde berlawanan dengan mayoritas planet lain di Tata Surya.'
+        },
+        {
+          q: 'Pada tanggal 21 Juni, belahan Bumi Utara mengalami puncak musim panas karena posisi semu Matahari berada di...',
+          options: [
+            'Garis Khatulistiwa (0°)',
+            'Garis Balik Selatan (23,5° LS)',
+            'Garis Balik Utara (23,5° LU)',
+            'Kutub Selatan (90° LS)'
+          ],
+          answer: 2,
+          explain: 'Pada titik balik Juni (21 Juni), belahan utara condong ke Matahari sehingga sinar tegak lurus di 23,5° LU.'
+        },
+        {
+          q: 'Satelit alami Saturnus yang memiliki atmosfer tebal kaya nitrogen serta danau metana cair di permukaannya adalah...',
+          options: ['Europa', 'Titan', 'Triton', 'Callisto'],
+          answer: 1,
+          explain: 'Titan adalah bulan terbesar Saturnus dan satu-satunya satelit alami dengan atmosfer padat serta siklus cairan.'
+        },
+        {
+          q: 'Pasang air laut maksimum (pasang purnama / spring tide) di Bumi terjadi pada fase Bulan...',
+          options: [
+            'Kuartir Pertama dan Kuartir Ketiga',
+            'Bulan Baru dan Bulan Purnama',
+            'Hanya saat Bulan Sabit Awal',
+            'Hanya saat terjadi hujan meteor'
+          ],
+          answer: 1,
+          explain: 'Pada Bulan Baru dan Purnama, gravitasi Matahari dan Bulan berada segaris sehingga saling memperkuat pasang laut.'
+        },
+        {
+          q: 'Urutan lapisan Matahari dari bagian paling dalam hingga paling luar yang tepat adalah...',
+          options: [
+            'Inti – Fotosfer – Kromosfer – Korona',
+            'Korona – Kromosfer – Fotosfer – Inti',
+            'Fotosfer – Inti – Korona – Kromosfer',
+            'Inti – Korona – Fotosfer – Kromosfer'
+          ],
+          answer: 0,
+          explain: 'Energi fusi dihasilkan di Inti, lalu memancar keluar melalui Fotosfer, Kromosfer, hingga lapisan terluar Korona.'
+        },
+        {
+          q: 'Fenomena Gerhana Matahari Cincin terjadi apabila saat segaris, Bulan berada di titik...',
+          options: [
+            'Perigee (titik terdekat dari Bumi)',
+            'Apogee (titik terjauh dari Bumi) sehingga umbra tak mencapai permukaan Bumi',
+            'Di luar orbit Mars',
+            'Tepat menyentuh atmosfer Bumi'
+          ],
+          answer: 1,
+          explain: 'Saat di apogee, piringan Bulan tampak lebih kecil dari Matahari sehingga menyisakan tepi cincin cahaya.'
+        },
+        {
+          q: 'Mengapa planet-planet Jovian (Jupiter, Saturnus, Uranus, Neptunus) tersusun dominan oleh gas ringan dan es?',
+          options: [
+            'Karena jaraknya dekat dengan Matahari',
+            'Terbentuk di daerah dingin luar garis beku sehingga gas ringan dan es tidak menguap',
+            'Karena tidak memiliki gravitasi',
+            'Karena berasal dari pecahan asteroid'
+          ],
+          answer: 1,
+          explain: 'Di luar garis beku (frost line), suhu rendah memungkinkan es dan gas hidrogen-helium terkumpul masif.'
+        },
+        {
+          q: 'Mengapa periode sinodis Bulan (29,5 hari) lebih lama daripada periode siderisnya (27,3 hari)?',
+          options: [
+            'Karena kecepatan Bulan terus melambat',
+            'Karena selama Bulan mengorbit, Bumi juga bergerak berevolusi mengelilingi Matahari',
+            'Karena gravitasi Mars menahan Bulan',
+            'Karena rotasi Bumi terhenti'
+          ],
+          answer: 1,
+          explain: 'Bulan butuh ~2,2 hari tambahan untuk kembali sejajar dengan Matahari karena Bumi ikut berpindah di orbitnya.'
+        },
+        {
+          q: 'Menurut Hukum Kepler I, bentuk lintasan orbit planet-planet saat mengelilingi Matahari adalah...',
+          options: [
+            'Lingkaran sempurna dengan Bumi di pusatnya',
+            'Elips dengan Matahari berada pada salah satu titik fokusnya',
+            'Garis lurus memanjang',
+            'Segitiga sama sisi'
+          ],
+          answer: 1,
+          explain: 'Hukum Kepler I menyatakan setiap planet bergerak pada lintasan elips dengan Matahari di satu titik fokusnya.'
+        },
+        {
+          q: 'Komet Halley merupakan komet periodik terkenal yang tampak melintas mendekati Bumi setiap sekitar...',
+          options: ['12 tahun sekali', '35 tahun sekali', '75–76 tahun sekali', '250 tahun sekali'],
+          answer: 2,
+          explain: 'Komet Halley memiliki periode orbit sekitar 75–76 tahun; terakhir melintas 1986 dan akan kembali sekitar 2061.'
+        }
+      ]
+    };
+
+    const FUN_FACTS = [
+      {
+        title: 'Tahukah Kamu? (Satu Hari di Venus)',
+        text: 'Satu kali rotasi Venus (243 hari Bumi) lebih lama dibandingkan satu kali revolusinya mengelilingi Matahari (225 hari Bumi)!'
+      },
+      {
+        title: 'Fakta Matahari',
+        text: 'Sekitar 99,86% dari total massa seluruh Tata Surya tersimpan di dalam Matahari, dan cahayanya butuh ~8 menit 20 detik untuk sampai ke Bumi.'
+      },
+      {
+        title: 'Fakta Saturnus',
+        text: 'Massa jenis rata-rata Saturnus lebih kecil daripada air (0,687 g/cm³), sehingga secara teori Saturnus bisa mengapung di lautan raksasa!'
+      }
+    ];
+
+    /* =========================================================
+       2. WEB AUDIO API SOUND SYNTHESIZER (TANPA ASET EKSTERNAL)
+       ========================================================= */
+    const SoundFX = {
+      ctx: null,
+      enabled: true,
+
+      init() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        } catch (e) {
+          // Abaikan jika browser membatasi audio
+        }
+      },
+
+      playTone(freqStart, freqEnd, duration, type = 'sine', volume = 0.12) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freqStart, now);
+          if (freqEnd !== freqStart) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
+          }
+          gain.gain.setValueAtTime(volume, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {}
+      },
+
+      click() {
+        this.playTone(580, 820, 0.07, 'triangle', 0.08);
+      },
+
+      starPickup() {
+        this.playTone(523, 659, 0.1, 'sine', 0.12);
+        setTimeout(() => this.playTone(659, 1046, 0.16, 'triangle', 0.13), 85);
+      },
+
+      correctBoost() {
+        this.playTone(440, 880, 0.15, 'triangle', 0.13);
+        setTimeout(() => this.playTone(660, 1320, 0.25, 'sawtooth', 0.09), 110);
+      },
+
+      wrongAnswer() {
+        this.playTone(280, 140, 0.28, 'sawtooth', 0.11);
+      },
+
+      asteroidHit() {
+        this.playTone(150, 42, 0.26, 'sawtooth', 0.18);
+        this.playTone(95, 35, 0.22, 'square', 0.12);
+      },
+
+      alienBoost() {
+        this.playTone(240, 560, 0.18, 'sawtooth', 0.11);
+        setTimeout(() => this.playTone(560, 320, 0.18, 'sawtooth', 0.11), 160);
+        setTimeout(() => this.playTone(320, 720, 0.22, 'sawtooth', 0.12), 320);
+      },
+
+      alienFail() {
+        this.playTone(420, 210, 0.22, 'triangle', 0.1);
+      },
+
+      gameOver() {
+        this.playTone(320, 90, 0.35, 'sawtooth', 0.15);
+        setTimeout(() => this.playTone(210, 55, 0.5, 'square', 0.14), 250);
+      }
+    };
+
+    /* =========================================================
+       3. STATE GLOBAL & PENYIMPANAN REKOR (LOCALSTORAGE)
+       ========================================================= */
+    const STORAGE_KEY = 'space_war_dewiasix_highscores_v1';
+
+    let highScores = { easy: 0, medium: 0, hard: 0 };
+    let selectedDifficulty = 'easy';
+    let gameState = 'TITLE'; // TITLE | DASHBOARD | PLAYING | PAUSED | QUIZ | CAPTURING | RESULT
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    let canvasW = 390;
+    let canvasH = 700;
+
+    // Input state
+    const input = {
+      left: false,
+      right: false,
+      pointerActive: false,
+      pointerTargetX: null
+    };
+
+    // Parallax stars & distant planets
+    let bgStars = [];
+    let bgPlanets = [];
+
+    // Runtime gameplay object
+    let run = null;
+    let quizTimerInterval = null;
+    let toastTimeout = null;
+    let lastTimestamp = 0;
+
+    function loadHighScores() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          highScores = {
+            easy: Number(parsed.easy) || 0,
+            medium: Number(parsed.medium) || 0,
+            hard: Number(parsed.hard) || 0
+          };
+        }
+      } catch (e) {
+        highScores = { easy: 0, medium: 0, hard: 0 };
+      }
+      updateHighScoreUI();
+    }
+
+    function saveHighScore(level, score) {
+      const rounded = Math.floor(score);
+      if (rounded > (highScores[level] || 0)) {
+        highScores[level] = rounded;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(highScores));
+        } catch (e) {}
+        updateHighScoreUI();
+        return true;
+      }
+      return false;
+    }
+
+    function updateHighScoreUI() {
+      document.getElementById('hsEasy').textContent = highScores.easy;
+      document.getElementById('hsMedium').textContent = highScores.medium;
+      document.getElementById('hsHard').textContent = highScores.hard;
+    }
+
+    /* =========================================================
+       4. NAVIGASI LAYAR & KONTROL UI
+       ========================================================= */
+    function hideAllScreens() {
+      document.getElementById('screenTitle').classList.add('hidden');
+      document.getElementById('screenDashboard').classList.add('hidden');
+      document.getElementById('screenGameHUD').classList.add('hidden');
+      document.getElementById('screenResult').classList.add('hidden');
+      document.getElementById('pauseOverlay').classList.add('hidden');
+      document.getElementById('quizOverlay').classList.add('hidden');
+    }
+
+    function goToTitle() {
+      SoundFX.click();
+      clearQuizTimer();
+      gameState = 'TITLE';
+      hideAllScreens();
+      document.getElementById('screenTitle').classList.remove('hidden');
+    }
+
+    function goToDashboard() {
+      SoundFX.click();
+      clearQuizTimer();
+      gameState = 'DASHBOARD';
+      hideAllScreens();
+      updateHighScoreUI();
+      document.getElementById('screenDashboard').classList.remove('hidden');
+    }
+
+    function selectDifficulty(level) {
+      SoundFX.click();
+      selectedDifficulty = level;
+      ['easy', 'medium', 'hard'].forEach(lv => {
+        const card = document.getElementById('card' + lv.charAt(0).toUpperCase() + lv.slice(1));
+        card.classList.remove('selected-easy', 'selected-medium', 'selected-hard');
+        if (lv === level) {
+          card.classList.add('selected-' + lv);
+        }
+      });
+    }
+
+    function toggleSound() {
+      SoundFX.enabled = !SoundFX.enabled;
+      if (SoundFX.enabled) SoundFX.click();
+      document.getElementById('audioIconTitle').textContent = SoundFX.enabled ? '🔊' : '🔇';
+      document.getElementById('audioTextTitle').textContent = SoundFX.enabled ? 'Suara ON' : 'Suara OFF';
+      document.getElementById('btnAudioPause').textContent = SoundFX.enabled ? '🔊 Suara: ON' : '🔇 Suara: OFF';
+    }
+
+    function openStoryboard() {
+      SoundFX.click();
+      document.getElementById('storyboardModal').classList.remove('hidden');
+    }
+
+    function closeStoryboard() {
+      SoundFX.click();
+      document.getElementById('storyboardModal').classList.add('hidden');
+    }
+
+    function resetInputs() {
+      input.left = false;
+      input.right = false;
+      input.pointerActive = false;
+      input.pointerTargetX = null;
+      document.getElementById('btnMoveLeft').classList.remove('active-press');
+      document.getElementById('btnMoveRight').classList.remove('active-press');
+    }
+
+    function togglePause() {
+      if (gameState === 'PLAYING') {
+        SoundFX.click();
+        resetInputs();
+        gameState = 'PAUSED';
+        document.getElementById('pauseOverlay').classList.remove('hidden');
+      } else if (gameState === 'PAUSED') {
+        SoundFX.click();
+        gameState = 'PLAYING';
+        document.getElementById('pauseOverlay').classList.add('hidden');
+        lastTimestamp = performance.now();
+      }
+    }
+
+    function abortToDashboard() {
+      SoundFX.click();
+      resetInputs();
+      goToDashboard();
+    }
+
+    function replaySameLevel() {
+      SoundFX.click();
+      startGame();
+    }
+
+    function showGameToast(text, type = 'info') {
+      const el = document.getElementById('gameToast');
+      el.textContent = text;
+      el.className = 'mx-auto max-w-[95%] px-3 py-1.5 rounded-xl text-center text-[11px] font-bold shadow-lg backdrop-blur-md border animate-pop';
+
+      if (type === 'boost') {
+        el.classList.add('bg-cyan-950/90', 'border-cyan-400', 'text-cyan-200');
+      } else if (type === 'danger') {
+        el.classList.add('bg-rose-950/95', 'border-rose-400', 'text-rose-200');
+      } else if (type === 'good') {
+        el.classList.add('bg-emerald-950/90', 'border-emerald-400', 'text-emerald-200');
+      } else {
+        el.classList.add('bg-amber-950/90', 'border-amber-400', 'text-amber-200');
+      }
+
+      el.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2600);
+    }
+
+    /* =========================================================
+       5. INISIALISASI CANVAS & LATAR BELAKANG PARALLAX
+       ========================================================= */
+    function resizeCanvas() {
+      const frame = document.getElementById('gameFrame');
+      const rect = frame.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvasW = rect.width;
+      canvasH = rect.height;
+      canvas.width = Math.floor(canvasW * dpr);
+      canvas.height = Math.floor(canvasH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (bgStars.length === 0) initBackgroundElements();
+      if (run && run.player) {
+        run.player.x = Math.max(32, Math.min(canvasW - 32, run.player.x));
+        run.alien.x = Math.max(36, Math.min(canvasW - 36, run.alien.x));
+      }
+    }
+
+    function initBackgroundElements() {
+      bgStars = [];
+      for (let i = 0; i < 90; i++) {
+        const layer = i < 45 ? 1 : i < 75 ? 2 : 3;
+        bgStars.push({
+          x: Math.random() * canvasW,
+          y: Math.random() * canvasH,
+          size: layer === 1 ? 1.1 : layer === 2 ? 1.8 : 2.6,
+          speed: layer === 1 ? 26 : layer === 2 ? 62 : 125,
+          alpha: layer === 1 ? 0.35 : layer === 2 ? 0.65 : 0.95,
+          color: Math.random() > 0.8 ? '#bae6fd' : Math.random() > 0.85 ? '#fde68a' : '#ffffff'
+        });
+      }
+
+      bgPlanets = [
+        { x: canvasW * 0.16, y: canvasH * 0.25, r: 22, color1: '#f97316', color2: '#7c2d12', ring: false, speed: 12 },
+        { x: canvasW * 0.84, y: canvasH * 0.72, r: 28, color1: '#fde047', color2: '#a16207', ring: true, speed: 9 }
+      ];
+    }
+
+    /* =========================================================
+       6. INISIALISASI SESI PERMAINAN BARU
+       ========================================================= */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startGame() {
+      SoundFX.init();
+      SoundFX.click();
+      clearQuizTimer();
+      resetInputs();
+
+      const cfg = LEVEL_CONFIG[selectedDifficulty];
+
+      // Siapkan antrean soal acak sesuai level (tanpa pengulangan sampai habis)
+      const primaryPool = shuffleArray(QUESTION_BANK[selectedDifficulty]);
+
+      run = {
+        cfg,
+        elapsed: 0,
+        score: 0,
+        distanceKm: 0,
+        maxSpeed: cfg.playerBaseSpeed,
+        alienDistance: 66, // 0 = tertangkap, 100 = sangat aman
+        shakeTimer: 0,
+        shakeIntensity: 0,
+        captureTimer: 0,
+
+        player: {
+          x: canvasW * 0.5,
+          y: canvasH * 0.56,
+          vx: 0,
+          radius: 20,
+          tilt: 0,
+          speed: cfg.playerBaseSpeed,
+          boostTimer: 0,
+          slowTimer: 0,
+          invulnTimer: 0
+        },
+
+        alien: {
+          x: canvasW * 0.5,
+          y: canvasH * 0.86,
+          radius: 26,
+          speed: cfg.alienBaseSpeed,
+          boostTimer: 0,
+          slowTimer: 0,
+          wobblePhase: 0
+        },
+
+        asteroids: [],
+        stars: [],
+        particles: [],
+        floatingTexts: [],
+
+        asteroidSpawnTimer: 0.9,
+        starSpawnTimer: 2.6, // Bintang ? pertama muncul cepat agar langsung seru
+
+        questionPool: primaryPool,
+        currentQuestion: null,
+        quizTotal: 0,
+        quizCorrect: 0,
+        wrongHistory: []
+      };
+
+      // Update HUD badge level
+      const badge = document.getElementById('hudLevelBadge');
+      badge.textContent = cfg.label;
+      badge.className = 'px-1.5 py-0.5 rounded text-[9px] font-orbitron font-bold border ' + cfg.badgeClass;
+
+      hideAllScreens();
+      document.getElementById('screenGameHUD').classList.remove('hidden');
+      document.getElementById('gameToast').classList.add('hidden');
+
+      gameState = 'PLAYING';
+      lastTimestamp = performance.now();
+      showGameToast('🚀 Misi Dimulai! Ambil Bintang ? untuk Turbo Boost!', 'boost');
+    }
+
+    /* =========================================================
+       7. SPAWNER ASTEROID, BINTANG ?, & PARTIKEL
+       ========================================================= */
+    function spawnAsteroid() {
+      const margin = 32;
+      const radius = 15 + Math.random() * 17;
+      let x = margin + Math.random() * (canvasW - margin * 2);
+
+      // Pastikan tidak bertumpuk langsung dengan bintang ? di bagian atas
+      for (const s of run.stars) {
+        if (s.y < 140 && Math.abs(s.x - x) < 58) {
+          x = (x + canvasW * 0.45) % (canvasW - margin * 2) + margin;
+        }
+      }
+
+      // Bentuk poligon batu tidak beraturan
+      const vertices = [];
+      const sides = 8 + Math.floor(Math.random() * 4);
+      for (let i = 0; i < sides; i++) {
+        const angle = (i / sides) * Math.PI * 2;
+        const r = radius * (0.76 + Math.random() * 0.34);
+        vertices.push({ x: Math.cos(angle) * r, y: Math.sin(angle) * r });
+      }
+
+      const speed = run.cfg.asteroidSpeedMin + Math.random() * (run.cfg.asteroidSpeedMax - run.cfg.asteroidSpeedMin);
+      run.asteroids.push({
+        x,
+        y: -radius - 15,
+        vx: (Math.random() - 0.5) * 28,
+        vy: speed,
+        radius,
+        angle: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 3.2,
+        vertices,
+        craterOffset: { x: (Math.random() - 0.5) * radius * 0.45, y: (Math.random() - 0.5) * radius * 0.45, r: radius * 0.28 }
+      });
+    }
+
+    function spawnQuestionStar() {
+      const margin = 44;
+      const x = margin + Math.random() * (canvasW - margin * 2);
+      run.stars.push({
+        x,
+        y: -30,
+        vy: 138 + Math.random() * 25,
+        radius: 21,
+        pulse: 0
+      });
+    }
+
+    function spawnParticles(x, y, color, count = 14, speedScale = 1) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = (40 + Math.random() * 140) * speedScale;
+        run.particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 0.45 + Math.random() * 0.4,
+          maxLife: 0.85,
+          size: 2 + Math.random() * 3.5,
+          color
+        });
+      }
+    }
+
+    function addFloatingText(x, y, text, color) {
+      run.floatingTexts.push({ x, y, text, color, life: 1.2, maxLife: 1.2 });
+    }
+
+    /* =========================================================
+       8. SISTEM KUIS TATA SURYA (PAUSE -> JAWAB -> BOOST/PENALTI)
+       ========================================================= */
+    function getNextQuestion() {
+      if (run.questionPool.length === 0) {
+        run.questionPool = shuffleArray(QUESTION_BANK[selectedDifficulty]);
+      }
+      return run.questionPool.pop();
+    }
+
+    function triggerQuizModal() {
+      resetInputs();
+      SoundFX.starPickup();
+      gameState = 'QUIZ';
+
+      const qObj = getNextQuestion();
+      run.currentQuestion = qObj;
+      run.quizTotal += 1;
+
+      document.getElementById('quizQuestionText').textContent = qObj.q;
+      const optsWrap = document.getElementById('quizOptionsContainer');
+      optsWrap.innerHTML = '';
+
+      const letters = ['A', 'B', 'C', 'D'];
+      qObj.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.className =
+          'quiz-opt-btn w-full text-left px-3 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600/80 text-xs sm:text-[13px] font-medium text-slate-100 flex items-start gap-2.5 transition active:scale-[0.99]';
+        btn.innerHTML = `
+          <span class="shrink-0 w-5 h-5 rounded-md bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 font-orbitron font-bold text-[11px] flex items-center justify-center mt-0.5">${letters[idx]}</span>
+          <span class="leading-snug">${optText}</span>
+        `;
+        btn.onclick = () => submitQuizAnswer(idx);
+        optsWrap.appendChild(btn);
+      });
+
+      document.getElementById('quizFeedbackBox').classList.add('hidden');
+      document.getElementById('btnQuizContinue').classList.add('hidden');
+      document.getElementById('quizOverlay').classList.remove('hidden');
+
+      // Timer 15 detik
+      let timeLeft = 15.0;
+      const timerText = document.getElementById('quizTimerText');
+      const timerBar = document.getElementById('quizTimerBar');
+      timerText.textContent = '15s';
+      timerBar.style.width = '100%';
+
+      clearQuizTimer();
+      quizTimerInterval = setInterval(() => {
+        if (gameState !== 'QUIZ') {
+          clearQuizTimer();
+          return;
+        }
+        timeLeft -= 0.1;
+        if (timeLeft <= 0) {
+          timeLeft = 0;
+          timerText.textContent = '0s';
+          timerBar.style.width = '0%';
+          clearQuizTimer();
+          submitQuizAnswer(-1); // Waktu habis
+        } else {
+          timerText.textContent = Math.ceil(timeLeft) + 's';
+          timerBar.style.width = (timeLeft / 15) * 100 + '%';
+        }
+      }, 100);
+    }
+
+    function clearQuizTimer() {
+      if (quizTimerInterval) {
+        clearInterval(quizTimerInterval);
+        quizTimerInterval = null;
+      }
+    }
+
+    function submitQuizAnswer(selectedIndex) {
+      clearQuizTimer();
+      const qObj = run.currentQuestion;
+      if (!qObj) return;
+
+      const buttons = document.querySelectorAll('.quiz-opt-btn');
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.classList.remove('hover:bg-slate-700/90');
+        if (idx === qObj.answer) {
+          btn.classList.remove('bg-slate-800/90', 'border-slate-600/80');
+          btn.classList.add('bg-emerald-900/80', 'border-emerald-400', 'text-emerald-100');
+        } else if (idx === selectedIndex && selectedIndex !== qObj.answer) {
+          btn.classList.remove('bg-slate-800/90', 'border-slate-600/80');
+          btn.classList.add('bg-rose-900/80', 'border-rose-400', 'text-rose-100');
+        } else {
+          btn.classList.add('opacity-55');
+        }
+      });
+
+      const isCorrect = selectedIndex === qObj.answer;
+      const fbBox = document.getElementById('quizFeedbackBox');
+      const fbTitle = document.getElementById('quizFeedbackTitle');
+      const fbExplain = document.getElementById('quizFeedbackExplain');
+      const btnCont = document.getElementById('btnQuizContinue');
+
+      fbBox.className = 'rounded-2xl p-3 text-xs leading-snug mb-3 border animate-pop';
+
+      if (isCorrect) {
+        SoundFX.correctBoost();
+        run.quizCorrect += 1;
+        run.quizLastResult = 'correct';
+        fbBox.classList.add('bg-emerald-950/85', 'border-emerald-400/70');
+        fbTitle.className = 'font-orbitron font-bold text-xs mb-1 text-emerald-300';
+        fbTitle.textContent = '✅ BENAR! TURBO BOOST AKTIF (+KECEPATAN & SKOR)';
+        btnCont.textContent = '🚀 AKTIFKAN TURBO BOOST!';
+      } else {
+        SoundFX.wrongAnswer();
+        run.quizLastResult = 'wrong';
+        run.wrongHistory.push({
+          q: qObj.q,
+          correctAnswer: qObj.options[qObj.answer],
+          explain: qObj.explain
+        });
+        fbBox.classList.add('bg-rose-950/85', 'border-rose-400/70');
+        fbTitle.className = 'font-orbitron font-bold text-xs mb-1 text-rose-300';
+        fbTitle.textContent = selectedIndex === -1
+          ? '⏱️ WAKTU HABIS! Pesawat sedikit melambat.'
+          : '❌ KURANG TEPAT! Alien makin mendekat.';
+        btnCont.textContent = '⚡ LANJUTKAN MISI';
+      }
+
+      fbExplain.textContent = qObj.explain;
+      fbBox.classList.remove('hidden');
+      btnCont.classList.remove('hidden');
+    }
+
+    function resumeAfterQuiz() {
+      SoundFX.click();
+      document.getElementById('quizOverlay').classList.add('hidden');
+
+      if (run.quizLastResult === 'correct') {
+        run.player.boostTimer = 4.2;
+        run.player.slowTimer = 0;
+        run.alienDistance = Math.min(100, run.alienDistance + 9);
+        run.score += run.cfg.quizBonusScore;
+        spawnParticles(run.player.x, run.player.y + 18, '#22d3ee', 26, 1.35);
+        addFloatingText(run.player.x, run.player.y - 30, 'TURBO BOOST! +' + run.cfg.quizBonusScore, '#22d3ee');
+        showGameToast('⚡ TURBO BOOST AKTIF! Pesawat melesat menjauhi Alien!', 'boost');
+      } else {
+        run.player.slowTimer = 2.2;
+        run.alienDistance = Math.max(4, run.alienDistance - 6);
+        addFloatingText(run.player.x, run.player.y - 28, 'KECEPATAN TURUN!', '#fb7185');
+        showGameToast('⚠️ Pesawat melambat! Hati-hati Alien mendekat!', 'danger');
+      }
+
+      run.currentQuestion = null;
+      gameState = 'PLAYING';
+      lastTimestamp = performance.now();
+    }
+
+    /* =========================================================
+       9. UPDATE LOGIKA GAMEPLAY (FISIKA, AI ALIEN, COLLISION)
+       ========================================================= */
+    function updateBackground(dt, speedFactor) {
+      for (const s of bgStars) {
+        s.y += s.speed * speedFactor * dt;
+        if (s.y > canvasH + 5) {
+          s.y = -5;
+          s.x = Math.random() * canvasW;
+        }
+      }
+      for (const p of bgPlanets) {
+        p.y += p.speed * speedFactor * dt;
+        if (p.y > canvasH + p.r * 3) {
+          p.y = -p.r * 3;
+          p.x = 30 + Math.random() * (canvasW - 60);
+        }
+      }
+    }
+
+    function updateGameplay(dt) {
+      run.elapsed += dt;
+      const p = run.player;
+      const a = run.alien;
+      const cfg = run.cfg;
+
+      // Timer efek kecepatan
+      if (p.boostTimer > 0) p.boostTimer = Math.max(0, p.boostTimer - dt);
+      if (p.slowTimer > 0) p.slowTimer = Math.max(0, p.slowTimer - dt);
+      if (p.invulnTimer > 0) p.invulnTimer = Math.max(0, p.invulnTimer - dt);
+      if (a.boostTimer > 0) a.boostTimer = Math.max(0, a.boostTimer - dt);
+      if (a.slowTimer > 0) a.slowTimer = Math.max(0, a.slowTimer - dt);
+      if (run.shakeTimer > 0) run.shakeTimer = Math.max(0, run.shakeTimer - dt);
+
+      // Hitung kecepatan aktual Pemain & Alien
+      const rampBonus = Math.min(35, run.elapsed * cfg.rampPerSec);
+      let targetPlayerSpeed = cfg.playerBaseSpeed + rampBonus * 0.55;
+      if (p.boostTimer > 0) targetPlayerSpeed += 92;
+      if (p.slowTimer > 0) targetPlayerSpeed -= 52;
+      p.speed += (targetPlayerSpeed - p.speed) * Math.min(1, dt * 6);
+
+      let targetAlienSpeed = cfg.alienBaseSpeed + rampBonus;
+      if (a.boostTimer > 0) targetAlienSpeed += 58;
+      if (a.slowTimer > 0) targetAlienSpeed -= 40;
+      a.speed += (targetAlienSpeed - a.speed) * Math.min(1, dt * 5);
+
+      if (p.speed > run.maxSpeed) run.maxSpeed = p.speed;
+
+      // Skor & Jarak tempuh
+      run.distanceKm += (p.speed * dt) / 48;
+      run.score += (p.speed * dt) * 0.14;
+
+      // Jarak vertikal relatif antara Pemain dan Alien
+      const speedDiff = p.speed - a.speed;
+      run.alienDistance = Math.max(0, Math.min(100, run.alienDistance + speedDiff * 0.145 * dt));
+
+      // Pergerakan Horizontal Pemain (Keyboard / Tombol / Touch Drag)
+      const moveSpeed = 305;
+      let moveDir = 0;
+      if (input.left) moveDir -= 1;
+      if (input.right) moveDir += 1;
+
+      if (input.pointerActive && input.pointerTargetX !== null) {
+        const diffX = input.pointerTargetX - p.x;
+        p.vx = Math.max(-moveSpeed * 1.45, Math.min(moveSpeed * 1.45, diffX * 11));
+      } else {
+        p.vx = moveDir * moveSpeed;
+      }
+
+      p.x += p.vx * dt;
+      const minX = 28;
+      const maxX = canvasW - 28;
+      if (p.x < minX) { p.x = minX; p.vx = 0; }
+      if (p.x > maxX) { p.x = maxX; p.vx = 0; }
+
+      // Efek miring (banking) pesawat
+      const desiredTilt = (p.vx / moveSpeed) * 0.24;
+      p.tilt += (desiredTilt - p.tilt) * Math.min(1, dt * 12);
+
+      // Posisi vertikal pemain sedikit naik saat Turbo Boost
+      const targetPlayerY = p.boostTimer > 0 ? canvasH * 0.50 : canvasH * 0.56;
+      p.y += (targetPlayerY - p.y) * Math.min(1, dt * 4);
+
+      // AI Alien UFO: Melacak Pemain, ATAU mengincar Bintang ? yang lolos ke bawah!
+      a.wobblePhase += dt * 4.5;
+      let alienTargetX = p.x + Math.sin(a.wobblePhase * 0.5) * 18;
+
+      // Jika ada bintang ? yang sudah melewati pesawat pemain, alien mengincarnya
+      let targetStar = null;
+      for (const s of run.stars) {
+        if (s.y > p.y + 18 && s.y < a.y + 35) {
+          targetStar = s;
+          break;
+        }
+      }
+      if (targetStar && run.alienDistance > 16) {
+        alienTargetX = targetStar.x;
+      } else if (run.alienDistance < 14) {
+        // Kunci target tepat ke pemain saat sangat dekat
+        alienTargetX = p.x;
+      }
+
+      const alienTrackSpeed = a.boostTimer > 0 ? 235 : 155;
+      const adx = alienTargetX - a.x;
+      a.x += Math.max(-alienTrackSpeed * dt, Math.min(alienTrackSpeed * dt, adx * 4.2 * dt));
+      a.x = Math.max(36, Math.min(canvasW - 36, a.x));
+
+      // Posisi Y Alien memetakan alienDistance (0 -> menabrak pemain, 100 -> jauh di bawah)
+      const safeBottomY = canvasH - 42;
+      const captureY = p.y + 24;
+      const normDist = run.alienDistance / 100;
+      const desiredAlienY = captureY + normDist * (safeBottomY - captureY);
+      a.y += (desiredAlienY - a.y) * Math.min(1, dt * 7);
+
+      // Partikel api pendorong pesawat & aura alien
+      if (Math.random() < (p.boostTimer > 0 ? 0.9 : 0.45)) {
+        run.particles.push({
+          x: p.x + (Math.random() - 0.5) * 9,
+          y: p.y + 24,
+          vx: (Math.random() - 0.5) * 20,
+          vy: 140 + (p.boostTimer > 0 ? 150 : 0),
+          life: 0.25,
+          maxLife: 0.25,
+          size: p.boostTimer > 0 ? 4.2 : 2.6,
+          color: p.boostTimer > 0 ? '#22d3ee' : p.slowTimer > 0 ? '#f97316' : '#60a5fa'
+        });
+      }
+      if (a.boostTimer > 0 && Math.random() < 0.85) {
+        run.particles.push({
+          x: a.x + (Math.random() - 0.5) * 34,
+          y: a.y + 10,
+          vx: (Math.random() - 0.5) * 40,
+          vy: 90 + Math.random() * 60,
+          life: 0.35,
+          maxLife: 0.35,
+          size: 3.5,
+          color: '#f43f5e'
+        });
+      }
+
+      // Spawner Asteroid
+      run.asteroidSpawnTimer -= dt;
+      if (run.asteroidSpawnTimer <= 0) {
+        spawnAsteroid();
+        const speedUpFactor = Math.max(0.68, 1 - run.elapsed * 0.004);
+        run.asteroidSpawnTimer = cfg.asteroidInterval * speedUpFactor * (0.8 + Math.random() * 0.4);
+      }
+
+      // Spawner Bintang Tanda Tanya (?)
+      run.starSpawnTimer -= dt;
+      if (run.starSpawnTimer <= 0) {
+        spawnQuestionStar();
+        run.starSpawnTimer = cfg.starInterval * (0.88 + Math.random() * 0.24);
+      }
+
+      // Update & Collision Asteroid
+      const scrollMult = p.speed / cfg.playerBaseSpeed;
+      for (let i = run.asteroids.length - 1; i >= 0; i--) {
+        const ast = run.asteroids[i];
+        ast.x += ast.vx * dt;
+        ast.y += ast.vy * scrollMult * dt;
+        ast.angle += ast.rotSpeed * dt;
+
+        // Pantulkan ringan dari tepi layar
+        if (ast.x < ast.radius || ast.x > canvasW - ast.radius) ast.vx *= -1;
+
+        // Cek tabrakan dengan Pemain (hitbox adil: 0.82)
+        const distP = Math.hypot(ast.x - p.x, ast.y - p.y);
+        if (distP < (ast.radius + p.radius) * 0.82 && p.invulnTimer <= 0) {
+          SoundFX.asteroidHit();
+          spawnParticles(ast.x, ast.y, '#94a3b8', 16, 1.1);
+          spawnParticles(p.x, p.y, '#fb923c', 12, 0.9);
+          p.slowTimer = 1.9;
+          p.boostTimer = Math.max(0, p.boostTimer - 2.0);
+          p.invulnTimer = 1.1;
+          run.alienDistance = Math.max(2, run.alienDistance - 8);
+          run.shakeTimer = 0.32;
+          run.shakeIntensity = 7;
+          addFloatingText(p.x, p.y - 24, 'NABRAK ASTEROID!', '#fb923c');
+          showGameToast('💥 Menabrak Asteroid! Kecepatan turun & Alien mendekat!', 'danger');
+          run.asteroids.splice(i, 1);
+          continue;
+        }
+
+        if (ast.y > canvasH + ast.radius + 30) {
+          run.asteroids.splice(i, 1);
+        }
+      }
+
+      // Update & Collision Bintang Tanda Tanya (?)
+      for (let i = run.stars.length - 1; i >= 0; i--) {
+        const star = run.stars[i];
+        star.y += star.vy * Math.max(0.85, scrollMult * 0.88) * dt;
+        star.pulse += dt * 6;
+
+        // 1. Pemain mengambil Bintang ?
+        const distPlayer = Math.hypot(star.x - p.x, star.y - p.y);
+        if (distPlayer < star.radius + p.radius + 4) {
+          spawnParticles(star.x, star.y, '#fbbf24', 20, 1.1);
+          run.stars.splice(i, 1);
+          triggerQuizModal();
+          return; // Langsung jeda frame untuk kuis
+        }
+
+        // 2. Alien menabrak Bintang ?
+        const distAlien = Math.hypot(star.x - a.x, star.y - a.y);
+        if (distAlien < star.radius + a.radius + 4) {
+          run.stars.splice(i, 1);
+          const alienSuccess = Math.random() < cfg.alienCorrectChance;
+          if (alienSuccess) {
+            SoundFX.alienBoost();
+            a.boostTimer = 4.2;
+            a.slowTimer = 0;
+            run.alienDistance = Math.max(3, run.alienDistance - 7);
+            spawnParticles(a.x, a.y, '#f43f5e', 24, 1.3);
+            addFloatingText(a.x, a.y - 28, 'ALIEN BENAR! LAJU +', '#fb7185');
+            showGameToast('🛸 Alien ambil Bintang ? & menjawab BENAR! Alien MELESAT!', 'danger');
+          } else {
+            SoundFX.alienFail();
+            a.slowTimer = 2.6;
+            run.alienDistance = Math.min(100, run.alienDistance + 5);
+            spawnParticles(a.x, a.y, '#a855f7', 16, 0.9);
+            addFloatingText(a.x, a.y - 28, 'ALIEN SALAH JAWAB!', '#4ade80');
+            showGameToast('🛸 Alien ambil Bintang ? tapi SALAH jawab! Alien melambat!', 'good');
+          }
+          continue;
+        }
+
+        if (star.y > canvasH + 40) {
+          run.stars.splice(i, 1);
+        }
+      }
+
+      // Update partikel & teks melayang
+      updateEffects(dt);
+
+      // Cek kondisi Alien menangkap pesawat pemain!
+      const physicalDist = Math.hypot(a.x - p.x, a.y - p.y);
+      if (run.alienDistance <= 0.5 || physicalDist < p.radius + a.radius - 6) {
+        triggerAlienCapture();
+        return;
+      }
+
+      // Update HUD
+      updateHUD();
+    }
+
+    function updateEffects(dt) {
+      for (let i = run.particles.length - 1; i >= 0; i--) {
+        const pt = run.particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.life -= dt;
+        if (pt.life <= 0) run.particles.splice(i, 1);
+      }
+
+      for (let i = run.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = run.floatingTexts[i];
+        ft.y -= 36 * dt;
+        ft.life -= dt;
+        if (ft.life <= 0) run.floatingTexts.splice(i, 1);
+      }
+    }
+
+    function triggerAlienCapture() {
+      resetInputs();
+      SoundFX.gameOver();
+      gameState = 'CAPTURING';
+      run.captureTimer = 1.15;
+      run.shakeTimer = 0.6;
+      run.shakeIntensity = 11;
+      spawnParticles(run.player.x, run.player.y, '#f43f5e', 36, 1.5);
+      spawnParticles(run.player.x, run.player.y, '#22d3ee', 24, 1.2);
+      showGameToast('🛸 TERTANGKAP ALIEN! Sistem Pesawat Lumpuh!', 'danger');
+    }
+
+    function updateHUD() {
+      document.getElementById('hudScore').textContent = Math.floor(run.score);
+      document.getElementById('hudDist').textContent = run.distanceKm.toFixed(1) + ' km';
+      document.getElementById('hudSpeed').textContent = Math.round(run.player.speed);
+
+      const bar = document.getElementById('hudRadarBar');
+      const status = document.getElementById('hudAlienStatus');
+      const panel = document.getElementById('radarPanel');
+      const pct = Math.max(0, Math.min(100, run.alienDistance));
+      bar.style.width = pct + '%';
+
+      panel.classList.remove('animate-danger', 'border-rose-500', 'border-amber-400/70', 'border-slate-700/80');
+      if (pct < 26) {
+        panel.classList.add('animate-danger', 'border-rose-500');
+        status.className = 'font-bold text-rose-400 flex items-center gap-1';
+        status.innerHTML = '<span>🚨</span> BAHAYA! Alien Sangat Dekat!';
+      } else if (pct < 52) {
+        panel.classList.add('border-amber-400/70');
+        status.className = 'font-bold text-amber-300 flex items-center gap-1';
+        status.innerHTML = '<span>⚠️</span> Waspada! Alien Mengejar';
+      } else {
+        panel.classList.add('border-slate-700/80');
+        status.className = 'font-bold text-emerald-300 flex items-center gap-1';
+        status.innerHTML = '<span>🛸</span> Jarak Alien: Aman';
+      }
+    }
+
+    /* =========================================================
+       10. HALAMAN HASIL PERMAINAN & RINGKASAN EDUKASI
+       ========================================================= */
+    function showResultScreen() {
+      gameState = 'RESULT';
+      hideAllScreens();
+
+      const finalScore = Math.floor(run.score);
+      const isNewRecord = saveHighScore(selectedDifficulty, finalScore);
+
+      // Peringkat / Medali
+      let medal = '🥉', rank = 'KADET ANTARIKSA';
+      if (finalScore >= 3000) { medal = '🏆'; rank = 'LEGENDA TATA SURYA'; }
+      else if (finalScore >= 1500) { medal = '🥇'; rank = 'KOMANDAN GALAKSI'; }
+      else if (finalScore >= 500) { medal = '🥈'; rank = 'PILOT ANDAL'; }
+
+      document.getElementById('resultMedalIcon').textContent = medal;
+      document.getElementById('resultRankTitle').textContent = rank;
+      document.getElementById('newRecordBadge').classList.toggle('hidden', !isNewRecord);
+
+      document.getElementById('resScore').textContent = finalScore;
+      document.getElementById('resHighScore').textContent = highScores[selectedDifficulty];
+      document.getElementById('resDistance').textContent = run.distanceKm.toFixed(1) + ' km';
+      document.getElementById('resMaxSpeed').textContent = Math.round(run.maxSpeed) + ' km/s';
+
+      const acc = run.quizTotal > 0 ? Math.round((run.quizCorrect / run.quizTotal) * 100) : 0;
+      document.getElementById('resQuizCount').textContent = `${run.quizCorrect} / ${run.quizTotal} Soal Benar`;
+      document.getElementById('resQuizAcc').textContent = acc + '%';
+
+      // Ringkasan Edukasi (maks 2 soal salah, atau fakta menarik Tata Surya)
+      const eduList = document.getElementById('eduSummaryList');
+      const eduHeading = document.getElementById('eduSummaryHeading');
+      eduList.innerHTML = '';
+
+      if (run.wrongHistory.length > 0) {
+        eduHeading.innerHTML = '<span>📝</span> Evaluasi Soal yang Perlu Dipelajari';
+        run.wrongHistory.slice(0, 2).forEach(item => {
+          const div = document.createElement('div');
+          div.className = 'p-2 rounded-xl bg-slate-950/80 border border-slate-700/80';
+          div.innerHTML = `
+            <p class="font-semibold text-white mb-0.5">${item.q}</p>
+            <p class="text-emerald-300 font-bold">Jawaban Benar: ${item.correctAnswer}</p>
+            <p class="text-slate-300 text-[10px] mt-0.5">${item.explain}</p>
+          `;
+          eduList.appendChild(div);
+        });
+      } else {
+        eduHeading.innerHTML = '<span>🌟</span> Fakta Menarik Tata Surya';
+        const facts = shuffleArray(FUN_FACTS).slice(0, 2);
+        facts.forEach(f => {
+          const div = document.createElement('div');
+          div.className = 'p-2 rounded-xl bg-slate-950/80 border border-cyan-500/25';
+          div.innerHTML = `
+            <p class="font-bold text-cyan-300 mb-0.5">${f.title}</p>
+            <p class="text-slate-200 text-[10px]">${f.text}</p>
+          `;
+          eduList.appendChild(div);
+        });
+      }
+
+      document.getElementById('screenResult').classList.remove('hidden');
+    }
+
+    /* =========================================================
+       11. RENDERER CANVAS 2D (GALAKSI, PESAWAT, ALIEN, ASTEROID, ?)
+       ========================================================= */
+    function renderScene() {
+      ctx.save();
+
+      // Efek getar layar (screen shake)
+      if (run && run.shakeTimer > 0 && (gameState === 'PLAYING' || gameState === 'CAPTURING')) {
+        const sx = (Math.random() - 0.5) * run.shakeIntensity * 2;
+        const sy = (Math.random() - 0.5) * run.shakeIntensity * 2;
+        ctx.translate(sx, sy);
+      }
+
+      // 1. Gradien langit luar angkasa
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, canvasH);
+      bgGrad.addColorStop(0, '#030616');
+      bgGrad.addColorStop(0.55, '#08102c');
+      bgGrad.addColorStop(1, '#100c2b');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(-15, -15, canvasW + 30, canvasH + 30);
+
+      // 2. Planet Latar Belakang
+      for (const pl of bgPlanets) {
+        ctx.save();
+        ctx.translate(pl.x, pl.y);
+        ctx.globalAlpha = 0.28;
+        if (pl.ring) {
+          ctx.beginPath();
+          ctx.ellipse(0, 0, pl.r * 1.9, pl.r * 0.45, -0.3, 0, Math.PI * 2);
+          ctx.strokeStyle = '#fde68a';
+          ctx.lineWidth = 4;
+          ctx.stroke();
+        }
+        const g = ctx.createRadialGradient(-pl.r * 0.3, -pl.r * 0.3, 3, 0, 0, pl.r);
+        g.addColorStop(0, pl.color1);
+        g.addColorStop(1, pl.color2);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, pl.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 3. Bintang Parallax
+      const isTurbo = run && run.player.boostTimer > 0 && gameState === 'PLAYING';
+      for (const s of bgStars) {
+        ctx.globalAlpha = s.alpha;
+        ctx.fillStyle = s.color;
+        if (isTurbo && s.size > 1.5) {
+          // Garis kecepatan warp saat turbo boost
+          ctx.fillRect(s.x, s.y - 14, s.size * 0.85, 18);
+        } else {
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.size * 0.65, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      // Hanya gambar entitas gameplay saat di dalam arena permainan
+      if (run && (gameState === 'PLAYING' || gameState === 'PAUSED' || gameState === 'QUIZ' || gameState === 'CAPTURING')) {
+        drawSpaceLanes();
+        drawAsteroids();
+        drawQuestionStars();
+        drawParticles();
+        drawAlienUFO();
+        if (gameState !== 'CAPTURING' || Math.floor(run.captureTimer * 18) % 2 === 0) {
+          drawPlayerShip();
+        }
+        drawFloatingTexts();
+      }
+
+      ctx.restore();
+    }
+
+    function drawSpaceLanes() {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([14, 18]);
+      const dashOffset = -(run.elapsed * (run.player.speed * 1.4)) % 32;
+      ctx.lineDashOffset = dashOffset;
+
+      const lanes = 3;
+      for (let i = 1; i < lanes; i++) {
+        const lx = (canvasW / lanes) * i;
+        ctx.beginPath();
+        ctx.moveTo(lx, 0);
+        ctx.lineTo(lx, canvasH);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawAsteroids() {
+      for (const ast of run.asteroids) {
+        ctx.save();
+        ctx.translate(ast.x, ast.y);
+        ctx.rotate(ast.angle);
+
+        ctx.beginPath();
+        ast.vertices.forEach((v, idx) => {
+          if (idx === 0) ctx.moveTo(v.x, v.y);
+          else ctx.lineTo(v.x, v.y);
+        });
+        ctx.closePath();
+
+        const grad = ctx.createRadialGradient(-ast.radius * 0.3, -ast.radius * 0.3, 2, 0, 0, ast.radius);
+        grad.addColorStop(0, '#94a3b8');
+        grad.addColorStop(0.65, '#475569');
+        grad.addColorStop(1, '#1e293b');
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        // Kawah asteroid
+        ctx.beginPath();
+        ctx.arc(ast.craterOffset.x, ast.craterOffset.y, ast.craterOffset.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+        ctx.fill();
+
+        ctx.restore();
+      }
+    }
+
+    function drawQuestionStars() {
+      for (const star of run.stars) {
+        ctx.save();
+        ctx.translate(star.x, star.y);
+        const scale = 1 + Math.sin(star.pulse) * 0.08;
+        ctx.scale(scale, scale);
+
+        // Cahaya halo emas
+        const halo = ctx.createRadialGradient(0, 0, 4, 0, 0, star.radius * 1.85);
+        halo.addColorStop(0, 'rgba(251, 191, 36, 0.72)');
+        halo.addColorStop(0.55, 'rgba(245, 158, 11, 0.25)');
+        halo.addColorStop(1, 'rgba(251, 191, 36, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(0, 0, star.radius * 1.85, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Bintang 5 sudut
+        ctx.beginPath();
+        const spikes = 5;
+        const outerR = star.radius;
+        const innerR = star.radius * 0.48;
+        for (let i = 0; i < spikes * 2; i++) {
+          const r = i % 2 === 0 ? outerR : innerR;
+          const ang = (i * Math.PI) / spikes - Math.PI / 2;
+          const sx = Math.cos(ang) * r;
+          const sy = Math.sin(ang) * r;
+          if (i === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        }
+        ctx.closePath();
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Simbol Tanda Tanya (?)
+        ctx.fillStyle = '#451a03';
+        ctx.font = '900 15px Orbitron, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('?', 0, 1.5);
+
+        ctx.restore();
+      }
+    }
+
+    function drawPlayerShip() {
+      const p = run.player;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.tilt);
+
+      // Efek kedip kebal sesaat setelah nabrak asteroid
+      if (p.invulnTimer > 0 && Math.floor(p.invulnTimer * 16) % 2 === 0) {
+        ctx.globalAlpha = 0.45;
+      }
+
+      // Perisai / Aura Turbo Boost
+      if (p.boostTimer > 0) {
+        const shield = ctx.createRadialGradient(0, 0, 10, 0, 0, 38);
+        shield.addColorStop(0, 'rgba(34, 211, 238, 0.08)');
+        shield.addColorStop(0.75, 'rgba(34, 211, 238, 0.42)');
+        shield.addColorStop(1, 'rgba(34, 211, 238, 0)');
+        ctx.fillStyle = shield;
+        ctx.beginPath();
+        ctx.arc(0, 0, 38, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Api Booster Mesin
+      const flameLen = (p.boostTimer > 0 ? 38 : 19) + Math.random() * 10;
+      const fGrad = ctx.createLinearGradient(0, 18, 0, 18 + flameLen);
+      fGrad.addColorStop(0, '#ffffff');
+      fGrad.addColorStop(0.35, p.boostTimer > 0 ? '#22d3ee' : p.slowTimer > 0 ? '#fb923c' : '#38bdf8');
+      fGrad.addColorStop(1, 'rgba(59, 130, 246, 0)');
+      ctx.fillStyle = fGrad;
+      ctx.beginPath();
+      ctx.moveTo(-7, 18);
+      ctx.lineTo(0, 18 + flameLen);
+      ctx.lineTo(7, 18);
+      ctx.closePath();
+      ctx.fill();
+
+      // Sayap Kiri & Kanan
+      ctx.fillStyle = '#0284c7';
+      ctx.strokeStyle = '#7dd3fc';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-8, 2);
+      ctx.lineTo(-27, 20);
+      ctx.lineTo(-22, 24);
+      ctx.lineTo(-7, 15);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(8, 2);
+      ctx.lineTo(27, 20);
+      ctx.lineTo(22, 24);
+      ctx.lineTo(7, 15);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Badan Pesawat Utama
+      const bodyGrad = ctx.createLinearGradient(0, -28, 0, 20);
+      bodyGrad.addColorStop(0, '#f0f9ff');
+      bodyGrad.addColorStop(0.5, '#38bdf8');
+      bodyGrad.addColorStop(1, '#1d4ed8');
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, -28);
+      ctx.quadraticCurveTo(13, -6, 9, 20);
+      ctx.lineTo(-9, 20);
+      ctx.quadraticCurveTo(-13, -6, 0, -28);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#bae6fd';
+      ctx.stroke();
+
+      // Kokpit Kaca
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = p.boostTimer > 0 ? '#67e8f9' : '#22d3ee';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(0, -4, 4.5, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawAlienUFO() {
+      const a = run.alien;
+      ctx.save();
+      ctx.translate(a.x, a.y);
+
+      // Sinar penangkap (tractor beam) ketika jarak mulai berbahaya
+      if (run.alienDistance < 35) {
+        const beamAlpha = (1 - run.alienDistance / 35) * 0.35;
+        const beamGrad = ctx.createLinearGradient(0, -10, 0, -90);
+        beamGrad.addColorStop(0, a.boostTimer > 0 ? `rgba(244, 63, 94, ${beamAlpha + 0.15})` : `rgba(168, 85, 247, ${beamAlpha})`);
+        beamGrad.addColorStop(1, 'rgba(168, 85, 247, 0)');
+        ctx.fillStyle = beamGrad;
+        ctx.beginPath();
+        ctx.moveTo(-12, -10);
+        ctx.lineTo(12, -10);
+        ctx.lineTo(36, -90);
+        ctx.lineTo(-36, -90);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Aura Merah Melesat saat Alien berhasil menjawab Bintang ?
+      if (a.boostTimer > 0) {
+        const aura = ctx.createRadialGradient(0, 0, 8, 0, 0, 48);
+        aura.addColorStop(0, 'rgba(244, 63, 94, 0.55)');
+        aura.addColorStop(0.65, 'rgba(225, 29, 72, 0.25)');
+        aura.addColorStop(1, 'rgba(244, 63, 94, 0)');
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(0, 0, 48, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Kubah Kaca UFO
+      ctx.beginPath();
+      ctx.arc(0, -2, 16, Math.PI, 0);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(74, 222, 128, 0.35)';
+      ctx.fill();
+      ctx.strokeStyle = '#86efac';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      // Siluet Kepala Alien di dalam Kubah
+      ctx.fillStyle = '#22c55e';
+      ctx.beginPath();
+      ctx.ellipse(0, -6, 6, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#020617';
+      ctx.beginPath();
+      ctx.ellipse(-2.4, -7, 1.8, 2.5, -0.3, 0, Math.PI * 2);
+      ctx.ellipse(2.4, -7, 1.8, 2.5, 0.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Piringan Utama UFO
+      const ufoGrad = ctx.createLinearGradient(-32, 0, 32, 8);
+      if (a.boostTimer > 0) {
+        ufoGrad.addColorStop(0, '#fb7185');
+        ufoGrad.addColorStop(0.5, '#be123c');
+        ufoGrad.addColorStop(1, '#4c0519');
+      } else {
+        ufoGrad.addColorStop(0, '#c084fc');
+        ufoGrad.addColorStop(0.5, '#7e22ce');
+        ufoGrad.addColorStop(1, '#3b0764');
+      }
+      ctx.fillStyle = ufoGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 32, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = a.boostTimer > 0 ? '#fda4af' : '#e9d5ff';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      // Lampu Berputar di Badan UFO
+      const lights = [-20, -10, 0, 10, 20];
+      lights.forEach((lx, idx) => {
+        const blink = Math.floor(run.elapsed * 8 + idx) % 2 === 0;
+        ctx.fillStyle = blink ? '#fde047' : '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(lx, 4, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.restore();
+    }
+
+    function drawParticles() {
+      for (const pt of run.particles) {
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function drawFloatingTexts() {
+      ctx.font = '800 12px Orbitron, sans-serif';
+      ctx.textAlign = 'center';
+      for (const ft of run.floatingTexts) {
+        ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+        ctx.fillStyle = '#020617';
+        ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x, ft.y);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    /* =========================================================
+       12. MAIN ANIMATION LOOP
+       ========================================================= */
+    function gameLoop(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const rawDt = (timestamp - lastTimestamp) / 1000;
+      const dt = Math.min(rawDt, 0.05); // Batasi dt agar tidak loncat saat pindah tab
+      lastTimestamp = timestamp;
+
+      if (gameState === 'PLAYING') {
+        const speedFactor = (run.player.speed / 120) * (run.player.boostTimer > 0 ? 1.85 : 1);
+        updateBackground(dt, speedFactor);
+        updateGameplay(dt);
+      } else if (gameState === 'CAPTURING') {
+        updateBackground(dt, 0.35);
+        updateEffects(dt);
+        run.captureTimer -= dt;
+        if (run.shakeTimer > 0) run.shakeTimer = Math.max(0, run.shakeTimer - dt);
+        if (run.captureTimer <= 0) {
+          showResultScreen();
+        }
+      } else if (gameState === 'TITLE' || gameState === 'DASHBOARD' || gameState === 'RESULT') {
+        updateBackground(dt, 0.55);
+      }
+      // Saat PAUSED atau QUIZ: latar & fisika berhenti sempurna
+
+      renderScene();
+      requestAnimationFrame(gameLoop);
+    }
+
+    /* =========================================================
+       13. EVENT LISTENERS: KEYBOARD, TOUCH DRAG, TOMBOL VIRTUAL
+       ========================================================= */
+    function setupControls() {
+      // Keyboard: ArrowLeft/Right, A/D, Escape/P untuk Pause
+      window.addEventListener('keydown', (e) => {
+        if (gameState !== 'PLAYING' && gameState !== 'PAUSED') return;
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+          input.left = true;
+          input.pointerActive = false;
+        }
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+          input.right = true;
+          input.pointerActive = false;
+        }
+        if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+          togglePause();
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') input.left = false;
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') input.right = false;
+      });
+
+      // Touch & Mouse Drag langsung pada Canvas
+      const getCanvasX = (clientX) => {
+        const rect = canvas.getBoundingClientRect();
+        return clientX - rect.left;
+      };
+
+      canvas.addEventListener('touchstart', (e) => {
+        if (gameState !== 'PLAYING') return;
+        if (e.touches.length > 0) {
+          input.pointerActive = true;
+          input.pointerTargetX = getCanvasX(e.touches[0].clientX);
+        }
+      }, { passive: true });
+
+      canvas.addEventListener('touchmove', (e) => {
+        if (gameState !== 'PLAYING' || !input.pointerActive) return;
+        if (e.touches.length > 0) {
+          input.pointerTargetX = getCanvasX(e.touches[0].clientX);
+        }
+      }, { passive: true });
+
+      canvas.addEventListener('touchend', () => {
+        input.pointerActive = false;
+      });
+
+      canvas.addEventListener('mousedown', (e) => {
+        if (gameState !== 'PLAYING') return;
+        input.pointerActive = true;
+        input.pointerTargetX = getCanvasX(e.clientX);
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (gameState !== 'PLAYING' || !input.pointerActive) return;
+        input.pointerTargetX = getCanvasX(e.clientX);
+      });
+
+      window.addEventListener('mouseup', () => {
+        input.pointerActive = false;
+      });
+
+      // Tombol Virtual Kiri & Kanan (mendukung mouse & sentuhan jari)
+      const bindHoldButton = (btnId, side) => {
+        const btn = document.getElementById(btnId);
+        const startHold = (e) => {
+          if (e.cancelable) e.preventDefault();
+          if (gameState !== 'PLAYING') return;
+          input.pointerActive = false;
+          input[side] = true;
+          btn.classList.add('active-press');
+        };
+        const endHold = () => {
+          input[side] = false;
+          btn.classList.remove('active-press');
+        };
+        btn.addEventListener('touchstart', startHold, { passive: false });
+        btn.addEventListener('touchend', endHold);
+        btn.addEventListener('touchcancel', endHold);
+        btn.addEventListener('mousedown', startHold);
+        btn.addEventListener('mouseup', endHold);
+        btn.addEventListener('mouseleave', endHold);
+      };
+
+      bindHoldButton('btnMoveLeft', 'left');
+      bindHoldButton('btnMoveRight', 'right');
+    }
+
+    /* =========================================================
+       14. STARTUP APLIKASI PADA WINDOW.ONLOAD
+       ========================================================= */
+    window.onload = function () {
+      loadHighScores();
+      resizeCanvas();
+      setupControls();
+      window.addEventListener('resize', resizeCanvas);
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
+
+```

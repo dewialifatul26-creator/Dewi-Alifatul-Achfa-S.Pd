@@ -1,0 +1,6 @@
+{
+  "name": "Space War - Game Edukasi Tata Surya",
+  "description": "Game edukasi interaktif materi Tata Surya IPA SMP dalam orientasi potrait 9:16 oleh Kapten DewiAsix, lengkap dengan kuis turbo boost, storyboard, dan file HTML siap bagikan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
